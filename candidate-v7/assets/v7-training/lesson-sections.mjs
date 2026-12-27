@@ -17,11 +17,11 @@ export function renderLessonSections(parent,lang,moduleId,lessonId){
  const title=document.createElement('h3');title.textContent=tr('Lesson contents','Cuprinsul lecției');parent.append(title,grid);
  const panel=document.createElement('div');panel.id='lesson-section-panel';panel.className='lesson-reading-panel';
  const practiceSession=new Map(),actions=document.createElement('div'),resetPractice=document.createElement('button');actions.className='lesson-practice-actions';resetPractice.type='button';resetPractice.textContent=tr('Clear temporary practice','Șterge practica temporară');actions.append(resetPractice);parent.append(actions,panel);
- const query=location.search;let generation=0,focusEpoch=0,ready=Promise.resolve();
+ const query=location.search;let generation=0,focusEpoch=0,ready=Promise.resolve(),contentLifetime;
  for(const s of lessonSections){const a=card({family:2,title:s[lang],href:'#'+s.id,ro});a.dataset.section=s.id;grid.append(a);a.addEventListener('click',()=>{if(location.hash==='#'+s.id)navigate();});}
  attachGrid(grid);
- function mount(){const current=++generation;delete panel.dataset.ready;panel.replaceChildren();const tasks=[];
-  for(const s of lessonSections){const part=document.createElement('section'),h=document.createElement('h3'),p=document.createElement('p');part.className='reading-part';h.id=s.id;h.tabIndex=-1;h.textContent=s[lang];part.setAttribute('aria-labelledby',h.id);p.textContent=tr('Content integration is pending for this section.','Integrarea conținutului acestei secțiuni este în așteptare.');part.append(h,p);panel.append(part);tasks.push(renderContent(part,s.id,moduleId,lessonId,lang),renderActivities(part,s.id,lessonId,lang,practiceSession),renderRevision(part,s.id,lessonId,lang),renderTools(part,s.id,lessonId,lang,practiceSession),renderAdaptive(part,s.id,lessonId,lang,practiceSession));}
+ function mount(){contentLifetime?.abort();contentLifetime=new AbortController();const current=++generation;delete panel.dataset.ready;panel.replaceChildren();const tasks=[];
+  for(const s of lessonSections){const part=document.createElement('section'),h=document.createElement('h3'),p=document.createElement('p');part.className='reading-part';h.id=s.id;h.tabIndex=-1;h.textContent=s[lang];part.setAttribute('aria-labelledby',h.id);p.textContent=tr('Content integration is pending for this section.','Integrarea conținutului acestei secțiuni este în așteptare.');part.append(h,p);panel.append(part);tasks.push(renderContent(part,s.id,moduleId,lessonId,lang,contentLifetime.signal),renderActivities(part,s.id,lessonId,lang,practiceSession),renderRevision(part,s.id,lessonId,lang),renderTools(part,s.id,lessonId,lang,practiceSession),renderAdaptive(part,s.id,lessonId,lang,practiceSession));}
   ready=Promise.all(tasks).then(()=>{if(generation===current&&panel.isConnected)panel.dataset.ready='true';});
  }
  function navigate(){const epoch=++focusEpoch,hash=location.hash,current=generation;if(location.search!==query)return;const selected=resolveSection(hash);
@@ -35,7 +35,7 @@ export function renderLessonSections(parent,lang,moduleId,lessonId){
   if(!panel.dataset.ready)ready.then(()=>{if(valid()&&document.activeElement===active){const h=target();if(h)focus(h);}});
  }
  resetPractice.onclick=()=>{++focusEpoch;practiceSession.clear();mount();};
- window.addEventListener('pagehide',()=>{++generation;++focusEpoch;practiceSession.clear();panel.replaceChildren();delete panel.dataset.ready;});
+ window.addEventListener('pagehide',()=>{contentLifetime?.abort();++generation;++focusEpoch;practiceSession.clear();panel.replaceChildren();delete panel.dataset.ready;});
  window.addEventListener('pageshow',e=>{if(e.persisted){mount();navigate();}});
  window.addEventListener('hashchange',navigate);window.addEventListener('cnc-anchor-normalized',navigate);mount();navigate();
 }

@@ -45,3 +45,13 @@ test('VR readable width preserves all 16 original projections in both languages'
  for(const v of all)for(const lang of ['en','ro']){const p=projectVisual(v,lang),d=diagramSize(p.svg);assert.ok(d.readable*d.font/d.width>=15);assert.deepEqual(d,diagramSize(v.svg));assert.equal(geometry(p.svg),geometry(v.svg));labels+=Object.keys(v.labels).length;}
  assert.equal(labels,126);assert.throws(()=>diagramSize('<svg/>'));
 });
+
+import {diagramState} from './assets/v7-training/content-view.mjs';
+test('ADP default state for every diagram and text scale is complete at the exact threshold',async()=>{
+ for(const v of await visuals())for(const scale of [1,2]){const r=diagramSize(v.svg).readable*scale;assert.deepEqual(diagramState(r-0.01,r),{narrow:true,expanded:false,mode:'fit'});assert.deepEqual(diagramState(r,r),{narrow:false,expanded:false,mode:'readable'});assert.equal(diagramState(r+1,r).mode,'readable');}
+ for(const [a,r] of [[NaN,10],[-1,10],[10,0],[10,Infinity]])assert.throws(()=>diagramState(a,r));
+});
+test('ADP explicit enlargement survives narrow resize only and resets across threshold or generation',()=>{
+ const first=diagramState(300,600);const selected=diagramState(300,600,first.narrow,true);assert.equal(selected.mode,'readable');assert.deepEqual(diagramState(320,600,selected.narrow,selected.expanded),selected);
+ assert.equal(diagramState(320,600,selected.narrow,false).mode,'fit');const wide=diagramState(700,600,selected.narrow,selected.expanded);assert.deepEqual(wide,{narrow:false,expanded:false,mode:'readable'});assert.equal(diagramState(300,600,wide.narrow,wide.expanded).mode,'fit');assert.equal(diagramState(300,600).mode,'fit');
+});
