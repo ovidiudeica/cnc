@@ -15,7 +15,7 @@ jobs:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
           persist-credentials: false
-          fetch-depth: 2
+          fetch-depth: 3
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
         with:
           node-version: '22.23.5'
@@ -36,11 +36,12 @@ jobs:
           const git=(...args)=>execFileSync('git',args,{encoding:'utf8'}).trim();
           const head=git('rev-parse','HEAD');
           const candidateTree=git('rev-parse','HEAD:candidate-v7');
-          if(git('rev-parse','HEAD^')!==baseline||git('rev-parse',baseline+':candidate-v7')!=='11f4270372d8e9bfa23ed2dab41bf6effcadff30')throw Error('Unexpected ADP provenance');
+          const implementation='92e6cfa68f3586f7f00679c755475c9ed5ca0b7a';
+          if(git('rev-parse','HEAD^')!==implementation||git('rev-parse','HEAD^^')!==baseline||candidateTree!=='4f2ba1f25e77302aa2e23087dca8ce51061efe84'||git('rev-parse',baseline+':candidate-v7')!=='11f4270372d8e9bfa23ed2dab41bf6effcadff30')throw Error('Unexpected ADP provenance');
           const {root,publicationAuthorized}=await rehearseDistribution();
           const paths=await inventory(root);
           const allowed=new Set(distributionPaths);
-          const manifest={schema:2,head,baseline,candidateTree,baselineCandidateTree:git('rev-parse',baseline+':candidate-v7'),publicationAuthorized,scope:'allowlisted ADP candidate; no private data',historicalArtifacts:[17928524411,17932425127,17932108639],files:[],captures:[],configurations:[]};
+          const manifest={schema:3,head,baseline,implementation,candidateTree,baselineCandidateTree:git('rev-parse',baseline+':candidate-v7'),publicationAuthorized,scope:'allowlisted ADP candidate; no private data',historicalArtifacts:[17928524411,17932425127,17932108639,17946574761],files:[],captures:[],configurations:[],captureDiagnostics:[]};
           if(publicationAuthorized!==false||paths.length!==133||allowed.size!==133||paths.some(p=>!allowed.has(p)))throw Error('Unexpected distribution inventory');
           const candidateFiles=new Map(),baselineFiles=new Map();
           for(const p of paths){
@@ -118,7 +119,28 @@ jobs:
            const settle=page=>page.evaluate(async()=>{await document.fonts.ready;await Promise.all([...document.images].map(i=>i.decode()));await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));});
            const metrics=f=>f.evaluate(f=>{const img=f.querySelector('img'),v=f.querySelector('.diagram-viewport'),button=f.querySelector('.diagram-controls button'),hint=f.querySelector('.diagram-hint'),svg=decodeURIComponent(img.src.split(',')[1]),sourceWidth=+svg.match(/viewBox="0 0 (\d+) (\d+)"/)[1],font=Math.min(...[...svg.matchAll(/font-size="(\d+)"/g)].map(m=>+m[1])),root=parseFloat(getComputedStyle(document.documentElement).fontSize);const i=img.getBoundingClientRect(),p=v.getBoundingClientRect(),b=f.getBoundingClientRect(),visible=e=>!!e.getClientRects().length;return {src:img.src,alt:img.alt,caption:f.querySelector('figcaption').textContent,sourceWidth,font,root,required:Math.ceil(sourceWidth*15/font)*root/16,effective:font*i.width/sourceWidth,mode:f.dataset.diagramMode,narrow:f.dataset.diagramNarrow==='true',imageWidth:i.width,imageHeight:i.height,available:p.width,client:v.clientWidth,scroll:v.scrollWidth,left:v.scrollLeft,document:document.documentElement.scrollWidth,window:innerWidth,storage:localStorage.length+sessionStorage.length,button:visible(button),buttonHeight:button.getBoundingClientRect().height,expanded:button.getAttribute('aria-expanded'),hint:visible(hint),tabIndex:v.tabIndex,figureWidth:b.width,figureHeight:b.height,coverage:{start:Math.max(0,p.left-i.left),end:Math.min(i.width,p.right-i.left),pixelStart:Math.max(0,Math.round(p.left-i.left)),pixelEnd:Math.min(Math.round(i.width),Math.round(p.right-i.left)),pixelWidth:Math.round(i.width),imageTop:i.top-b.top,imageBottom:i.bottom-b.top,viewportTop:p.top-b.top,viewportBottom:p.bottom-b.top,imageLeft:i.left-b.left,viewportLeft:p.left-b.left,viewportRight:p.right-b.left}};});
            const validate=(m,mode,scale)=>{const overflow=m.scroll>m.client;if(m.document>m.window+1||m.storage||m.mode!==mode||m.narrow!==(m.available<m.required)||m.button!==m.narrow||m.hint!==overflow||m.tabIndex!==(overflow?0:-1)||m.expanded!==String(m.narrow&&mode==='readable')||(m.button&&m.buttonHeight<44)||(mode==='readable'&&m.effective<14*scale))throw Error('ADP state mismatch '+JSON.stringify({...m,src:undefined}));if(m.coverage.imageTop<m.coverage.viewportTop-0.01||m.coverage.imageBottom>m.coverage.viewportBottom+0.01||m.coverage.imageTop<0||m.coverage.imageBottom>m.figureHeight+0.01)throw Error('Vertical coverage incomplete');};
-           const capture=async(f,filename,meta,m)=>{const bytes=await f.screenshot({path:join(out,filename),animations:'disabled',caret:'hide'}),after=await metrics(f);if(after.src!==m.src||after.mode!==m.mode||after.left!==m.left||Math.abs(after.imageWidth-m.imageWidth)>0.01||Math.abs(after.imageHeight-m.imageHeight)>0.01||after.coverage.pixelStart!==m.coverage.pixelStart||after.coverage.pixelEnd!==m.coverage.pixelEnd)throw Error('Capture changed state '+filename);const pngWidth=bytes.readUInt32BE(16),pngHeight=bytes.readUInt32BE(20);if(Math.abs(pngWidth-m.figureWidth)>1||Math.abs(pngHeight-m.figureHeight)>1)throw Error('Unexpected PNG dimensions '+filename);const {src,...measurement}=m;manifest.captures.push({filename,version:'after',...meta,measurement,pngWidth,pngHeight,sourceSha256:createHash('sha256').update(src).digest('hex'),sha256:createHash('sha256').update(bytes).digest('hex')});console.log('CAPTURE '+filename);return filename;};
+           const capture=async(f,filename,meta,m)=>{
+            const page=f.page(),diagnostic={filename,...meta,status:'PENDING'};manifest.captureDiagnostics.push(diagnostic);
+            const geometry=()=>f.evaluate(e=>{const rect=n=>{const r=n.getBoundingClientRect();return {x:r.x+scrollX,y:r.y+scrollY,width:r.width,height:r.height,right:r.right+scrollX,bottom:r.bottom+scrollY};};return {figure:rect(e),image:rect(e.querySelector('img')),viewport:rect(e.querySelector('.diagram-viewport')),scrollX,scrollY,dpr:devicePixelRatio,documentWidth:document.documentElement.scrollWidth,documentHeight:document.documentElement.scrollHeight};});
+            const same=(a,b)=>['figure','image','viewport'].every(k=>['x','y','width','height','right','bottom'].every(p=>Math.abs(a[k][p]-b[k][p])<=0.01));
+            const stable=(a,b)=>a.src===b.src&&a.mode===b.mode&&a.left===b.left&&Math.abs(a.imageWidth-b.imageWidth)<=0.01&&Math.abs(a.imageHeight-b.imageHeight)<=0.01&&a.coverage.pixelStart===b.coverage.pixelStart&&a.coverage.pixelEnd===b.coverage.pixelEnd;
+            try{
+             diagnostic.initial=await geometry();await f.scrollIntoViewIfNeeded();await settle(page);
+             const before=await metrics(f),g=await geometry();diagnostic.before=g;
+             await settle(page);const settled=await geometry();diagnostic.settled=settled;
+             if(!stable(m,before)||!same(g,settled)||g.dpr!==1)throw Error('Capture geometry unstable '+filename);
+             validate(before,m.mode,meta.scale);
+             const x=Math.floor(g.figure.x),y=Math.floor(g.figure.y),right=Math.ceil(g.figure.right),bottom=Math.ceil(g.figure.bottom),clip={x,y,width:right-x,height:bottom-y};diagnostic.clip=clip;
+             if(x<0||y<0||right>g.documentWidth||bottom>g.documentHeight||clip.width<=0||clip.height<=0)throw Error('Capture clip outside document '+filename);
+             if(Math.max(g.image.x,g.viewport.x)<x-0.01||Math.min(g.image.right,g.viewport.right)>right+0.01||g.image.y<y-0.01||g.image.bottom>bottom+0.01)throw Error('Capture clip excludes visible SVG '+filename);
+             const bytes=await page.screenshot({path:join(out,filename),fullPage:true,clip,scale:'css',animations:'disabled',caret:'hide'});
+             const after=await metrics(f),end=await geometry();diagnostic.after=end;
+             const pngWidth=bytes.readUInt32BE(16),pngHeight=bytes.readUInt32BE(20);Object.assign(diagnostic,{pngWidth,pngHeight,deltaWidth:pngWidth-clip.width,deltaHeight:pngHeight-clip.height});
+             if(!stable(m,after)||!same(g,end)||end.dpr!==g.dpr)throw Error('Capture changed state '+filename);
+             if(pngWidth!==clip.width||pngHeight!==clip.height)throw Error('Unexpected PNG dimensions '+filename);
+             const {src,...measurement}=before;manifest.captures.push({filename,version:'after',...meta,measurement,pngWidth,pngHeight,clip,sourceSha256:createHash('sha256').update(src).digest('hex'),sha256:createHash('sha256').update(bytes).digest('hex')});diagnostic.status='PASS';console.log('CAPTURE '+filename);return filename;
+            }catch(e){diagnostic.status='FAIL';diagnostic.error=String(e);console.error(JSON.stringify(diagnostic));throw e;}
+           };
            for(const lang of ['en','ro'])for(const width of [320,390,768,1024,1440])for(const scale of [1,2]){
             const context=await browser.newContext({viewport:{width,height:844},deviceScaleFactor:1,locale:lang==='ro'?'ro-RO':'en-GB',serviceWorkers:'block'});let blocked=0,errors=0,count=0;const first=manifest.captures.length;
             try{await context.route('**/*',r=>{if(new URL(r.request().url()).origin===origin)return r.continue();blocked++;return r.abort();});const page=await context.newPage();page.on('pageerror',()=>errors++);
@@ -164,6 +186,7 @@ jobs:
            }
            const names=new Set(manifest.captures.map(c=>c.filename)),configs=manifest.configurations;
            if(configs.length!==320||new Set(configs.map(c=>c.key)).size!==320||configs.some(c=>!c.coverageComplete||![c.defaultImage,c.fitImage,...c.readableImages].every(n=>names.has(n)))||names.size!==manifest.captures.length||manifest.captures.length!==24+new Set(configs.flatMap(c=>[c.defaultImage,c.fitImage,...c.readableImages])).size)throw Error('Incomplete ADP capture inventory');
+           if(manifest.captureDiagnostics.length!==manifest.captures.length-24||manifest.captureDiagnostics.some(d=>d.status!=='PASS'))throw Error('Incomplete capture diagnostics');
            if(manifest.performance.length!==2||manifest.performance.some(p=>p.status!=='PASS'))throw Error('ADP performance review required');
            manifest.mandatoryStatus='PASS';
            console.log('ADP EVIDENCE '+configs.length+'/320 configurations; '+manifest.captures.length+' PNG; complete pixel coverage; allowlisted files 133/133; no deployment');
