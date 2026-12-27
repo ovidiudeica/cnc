@@ -28,8 +28,8 @@ jobs:
           import assert from 'node:assert/strict';
           assert.deepEqual(await inventory('docs'),[...distributionPaths].sort());
           const transforms=new Map([
-            ['assets/shell.mjs',["tr('Integration candidate — not released.','Versiune în integrare — nepublicată.')","tr('Public V7 preview — formal acceptance pending.','Versiune publică V7 de previzualizare — acceptare formală în așteptare.')"]],
-            ['index.html',['<title>CNC — v7 integration candidate</title>','<title>CNC — V7 public preview</title>']]
+            ['assets/shell.mjs',["tr('Integration candidate — not released.','Versiune în integrare — nepublicată.')","tr('CNC technical learning platform — educational content under continuous development.','Platformă de formare tehnică CNC — conținut educațional în dezvoltare continuă.')"]],
+            ['index.html',['<title>CNC — v7 integration candidate</title>','<title>CNC — Technical Learning Platform</title>']]
           ]);
           for(const p of distributionPaths){
             const source=await readFile('candidate-v7/'+p);

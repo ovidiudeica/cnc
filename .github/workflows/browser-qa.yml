@@ -28,7 +28,7 @@ jobs:
           import {distributionPaths} from './candidate-v7/tools/distribution-rehearsal.mjs';
           import {readFile} from 'node:fs/promises';
           import assert from 'node:assert/strict';
-          const base='https://ovidiudeica.github.io/cnc-machining-portfolio/';
+          const base='https://ovidiudeica.github.io/cnc/';
           for(let i=0;i<30;i++){
             try{
               for(const p of distributionPaths){
