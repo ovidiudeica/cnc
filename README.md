@@ -2,7 +2,7 @@
 
 Independent UK professional development portfolio, progressing from logistics and STOLL CMS programming towards metal CNC machining.
 
-[Public bilingual learning platform](https://ovidiudeica.github.io/cnc-machining-portfolio/)
+[Public bilingual learning platform](https://ovidiudeica.github.io/cnc/)
 
 ## Version 6.2.3 — Reliability & Quality Assurance (current)
 
