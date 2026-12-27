@@ -4,7 +4,11 @@ Independent UK professional development portfolio, progressing from logistics an
 
 [Public bilingual learning platform](https://ovidiudeica.github.io/cnc/)
 
-## Version 6.2.3 — Reliability & Quality Assurance (current)
+## V7 — Current public educational release (2026-12-27)
+
+The current public platform is the scoped V7 educational release at the link above. Published commit `237af72696c54e56e1d292663704c5b68bdafda1`; Docs Tree `a58f19457dfb5f14551e29a52033b2c18a5111fe`. Pages deployment SUCCESS, CI 4/4 PASS, published payload 133/133 PASS. Owner FA-01–04 SCOPED ACCEPTED for this release only. The platform offers 4 stages, 24 modules and 192 lessons (3 developed theory lessons, 189 explicitly identified summaries), with English/Romanian content and 12 technical collections. No practical competence, certification, independent exhaustive CNC validation or private-data processing is authorized. All historical blockers and DEC suspension remain in force. See [release acceptance](V7_PUBLIC_RELEASE_ACCEPTANCE.md), [CTDMR](CTDMR.md) and [current maintenance rules](MAINTENANCE.md). Historic V6 sections below are retained as release history, not current operating instructions.
+
+## Version 6.2.3 — Reliability & Quality Assurance (historical)
 
 Published and software-validated on 20 December 2026 via [PR #7](https://github.com/ovidiudeica/cnc-machining-portfolio/pull/7), merge commit `49b05c678a4c2575cc49e15c0f65525eaeabd99a`. [integrity](https://github.com/ovidiudeica/cnc-machining-portfolio/actions/runs/50664253545), [local/published Chromium](https://github.com/ovidiudeica/cnc-machining-portfolio/actions/runs/50664253370), [cross-browser/axe/Lighthouse](https://github.com/ovidiudeica/cnc-machining-portfolio/actions/runs/50664253363), [link QA](https://github.com/ovidiudeica/cnc-machining-portfolio/actions/runs/50664253392) and [Pages deployment](https://github.com/ovidiudeica/cnc-machining-portfolio/actions/runs/50664252108) passed, including published-asset byte comparison. Chromium 53/53 on each target, Firefox 3/3 and WebKit 3/3 locally (112/112 browser tests); axe detected no violations in 11 sampled states, with manual checks outstanding. Schema-1 backup validation and safer merge restoration, public metadata and readiness labels, automated link checks, and measured performance baselines. Exact curriculum blob and historical 26/26 theory results unchanged. See [reliability QA and release evidence](RELIABILITY_QA.md). Automated checks do not constitute full WCAG conformance, real-device testing, search-engine indexing verification or independent CNC competence validation.
 
@@ -18,7 +22,7 @@ Published and software-validated on 20 December 2026 via [PR #5](https://github.
 
 ## Version 6.2 — Learning Experience
 
-Published and validated on 20 December 2026 via [PR #4](https://github.com/ovidiudeica/cnc-machining-portfolio/pull/4). [Learning Dashboard](https://ovidiudeica.github.io/cnc-machining-portfolio/dashboard.html), due-based Revision Centre, Mistake Notebook, Knowledge Retention Tracking and bilingual lesson study modes. Local-only study records remain compatible with schema-1 backups. Integrity QA and 19 Chromium tests on each of local and published targets passed; deployed-file equality confirmed. See [release evidence and learning experience guide](LEARNING_EXPERIENCE.md).
+Published and validated on 20 December 2026 via [PR #4](https://github.com/ovidiudeica/cnc-machining-portfolio/pull/4). Learning Dashboard (historical V6 feature; the former Pages address is no longer available), due-based Revision Centre, Mistake Notebook, Knowledge Retention Tracking and bilingual lesson study modes. Local-only study records remain compatible with schema-1 backups. Integrity QA and 19 Chromium tests on each of local and published targets passed; deployed-file equality confirmed. See [release evidence and learning experience guide](LEARNING_EXPERIENCE.md).
 
 ## Version 6.1 — Technical Reliability
 
@@ -31,11 +35,13 @@ Bilingual adaptive study guides and nine initial learning tools for introductory
 ## Training
 CNC Operator → CNC Setter → CNC Programmer → CAD/CAM & Advanced Machining.
 
-Current baseline: 24 modules, 192 lessons, three completed theory lessons (6/6, 10/10 and 10/10; Lesson 03 passed on Attempt 04). No physical CNC competence or earned certification is implied.
+Historical V6 learning record (not a current V7 completion claim): 24 modules, 192 lessons, three completed theory lessons (6/6, 10/10 and 10/10; Lesson 03 passed on Attempt 04). No physical CNC competence or earned certification is implied.
 
 ## Repository
 - [Public website](docs/)
-- [Learning data](docs/data/portfolio.json)
+- [Current public release acceptance](V7_PUBLIC_RELEASE_ACCEPTANCE.md)
+- [Consolidated maintenance register](CTDMR.md)
+- Historical V6 learning data path (`docs/data/portfolio.json`); not a current V7 entry point.
 - [Maintenance](MAINTENANCE.md)
 - [Adaptive learning standard](ADAPTIVE_LEARNING.md)
 - [Learning experience and release evidence](LEARNING_EXPERIENCE.md)
@@ -44,9 +50,10 @@ Current baseline: 24 modules, 192 lessons, three completed theory lessons (6/6, 
 - [Navigation UX and release evidence](NAVIGATION_UX.md)
 - [Reliability QA and release evidence](RELIABILITY_QA.md)
 - [Change history](CHANGELOG.md)
-- [Automated checks](tests/qa.mjs)
+- [Current V7 delivery workflows](.github/workflows/)
+- Historical V6 automated checks (`tests/qa.mjs`, `tests/link-integrity.mjs`); not the current release contract.
 
-Run `node tests/qa.mjs` and `node tests/link-integrity.mjs` from the repository root. GitHub Pages publishes main/docs. Repository documentation is English; website content is English and Romanian. Personal notes and revision results remain local to the browser. Publish only original, non-confidential learning evidence.
+GitHub Pages publishes main/docs. Repository documentation is English; website content is English and Romanian. Use the current V7 delivery workflow contracts for any separately authorized release. Do not migrate, reset or process private records under this public-release approval. Publish only original, non-confidential learning evidence.
 
 
 ## v6.1.1 — Reliability Patch

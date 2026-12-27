@@ -1,3 +1,21 @@
+# Maintenance — current V7 public educational release
+
+## Current rules (2026-12-27)
+
+The current release is identified by [V7 public release acceptance](V7_PUBLIC_RELEASE_ACCEPTANCE.md) and [CTDMR](CTDMR.md). GitHub Pages publishes `main/docs` at https://ovidiudeica.github.io/cnc/ with HTTPS enforced. The accepted release commit is `237af72696c54e56e1d292663704c5b68bdafda1`; Docs Tree `a58f19457dfb5f14551e29a52033b2c18a5111fe`. A documentation-only HEAD change does not change the approved payload.
+
+- Separate educational development from maintenance. Start each SR-09 work package with owner authorization, exact scope, risk classification and an allowlist; no automatic lifting of Feature Freeze, SIM-01–14, private-data or historical production gates. Escalate confirmed security, privacy, data-loss or safety defects as P0.
+- Preserve stable EN/RO curriculum IDs, public routes, explicit summary/developed-theory labels and the distinction between theory, simulation and practical competence. Independently review relevant CNC safety claims; never represent public references as validated machining instructions. No personal learning records or confidential material in public content.
+- Use the current four V7 delivery workflows as applicable, exact Git tree guards and targeted regression evidence. Verify deployment and payload identity for authorized software releases; do not repeat historical suites manually without need. Preserve noindex,nofollow unless separately approved. Record warnings and unresolved observations without silently weakening gates.
+- No private-data import/export/migration, browser-storage reset, automatic rollback, history rewrite, settings change or branch deletion under the scoped release approval. FA-03 covers only the corrected public checkpoint `1916bb774de4e5472e1a09e6f5971745bf7b0220` with local 133/133 recovery; actual live recovery requires separate authorization and verification. Keep private originals outside the repository; artifact links do not guarantee permanent retention.
+- Use one bounded commit with guarded non-force ref update for approved changes, verify exact diff and applicable automatic results, document outcome and keep historical evidence. DEC remains suspended; V7.1.07 OPEN, 12.10 OPEN, 12.11 NO-GO. Do not initiate maintenance implementation merely by recording this plan.
+
+---
+
+## Historical V6 maintenance reference — not current operational instructions
+
+The following original V6.2.3 baseline is preserved for historical traceability. Its storage, dashboard, print, testing, cleanup and release instructions are not authorization for the current V7 platform.
+
 # Maintenance — v6.2.3 baseline
 
 GitHub Pages publishes main/docs. The website uses native HTML, CSS, JavaScript and JSON without a build dependency.

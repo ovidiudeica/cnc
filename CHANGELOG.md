@@ -1,4 +1,11 @@
-# V7 — Visual QA status correction (pending CI and deployment)
+# V7 — Public educational release (2026-12-27, scoped owner acceptance)
+
+- Repository renamed to `cnc` with unchanged repository ID. Official site: https://ovidiudeica.github.io/cnc/. Old Pages address observed 404; accepted limitation.
+- Published commit `237af72696c54e56e1d292663704c5b68bdafda1`, Docs Tree `a58f19457dfb5f14551e29a52033b2c18a5111fe`; deployment SUCCESS, CI 4/4 PASS, published payload 133/133 PASS.
+- Scoped owner acceptance: SR-03 80/80, SR-04 8/8, SR-06 smoke 24/24, SR-08 live 6/6, FA-01–04 SCOPED ACCEPTED. Progressive EN/RO education, 3 developed theory lessons and 189 summaries; no practical certification or private-data authorization.
+- [Permanent release acceptance](V7_PUBLIC_RELEASE_ACCEPTANCE.md) and [CTDMR](CTDMR.md) record exact evidence, RN01–14, residual risks and deferred maintenance. Historical blockers and DEC suspension remain unchanged. Documentation-only integration does not constitute a new software release.
+
+# V7 — Visual QA status correction (historical preview checkpoint)
 
 - VIS-01: distinguish public preview from internal integration candidate in EN/RO; formal acceptance remains pending. See V7_VISUAL_QA_CLOSURE.md.
 
