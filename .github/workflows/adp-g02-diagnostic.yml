@@ -1,0 +1,128 @@
+name: ADP-G02 controlled differential diagnostic
+on:
+  push:
+    branches: [diagnostic/adp-g02]
+    paths: ['.github/workflows/adp-g02-diagnostic.yml']
+permissions:
+  contents: read
+jobs:
+  differential:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Provenance and authorization gate
+        run: |
+          # Deliberate fail-closed gate: remove only after separate authorization.
+          test "$GITHUB_REF" = refs/heads/diagnostic/adp-g02
+          test "$(git rev-parse HEAD^)" = 9256d2dcda24cde630eaf78a111a1e45b92e13f1
+          test "$(git rev-parse HEAD:docs)" = 47c6255a6c094ed9f3ce786ffad7281400fe9dc6
+          test "$(git rev-parse HEAD:tests)" = 6c7ac2ec411ffd8aaf421bd0fc97a7c24b006d0d
+          test "$(git rev-parse HEAD:candidate-v7)" = 4f2ba1f25e77302aa2e23087dca8ce51061efe84
+          test "$(git diff --name-only HEAD^ HEAD)" = .github/workflows/adp-g02-diagnostic.yml
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '22.23.5'
+      - run: npm install --no-save --package-lock=false @playwright/test@1.56.1 pngjs@7.0.0
+      - name: Initialize diagnostic evidence
+        if: always()
+        run: |
+          mkdir -p adp-g02-diagnostic-evidence
+          printf '%s\n' '{"status":"NOT_EXECUTED_OR_INTERRUPTED","publicationAuthorized":false}' > adp-g02-diagnostic-evidence/gate.json
+      - name: PNG integration preflight
+        shell: bash
+        run: |
+          node --input-type=module <<'NODE'
+          import {PNG} from 'pngjs';
+          import {createRequire} from 'node:module';
+          import assert from 'node:assert/strict';
+          import {writeFileSync} from 'node:fs';
+          const require=createRequire(import.meta.url);
+          assert.equal(require('pngjs/package.json').version,'7.0.0');
+          const pixelOffset=(a,b)=>{const d=b-a;if(Math.abs(d-Math.round(d))>1e-7)throw Error('nonaligned overlap');return Math.round(d);};
+          async function validateTiles(tiles,width,height,load){
+            if(!tiles.length||!Number.isFinite(width)||!Number.isFinite(height)||width<=0||height<=0)throw Error('empty coverage');
+            const images=await Promise.all(tiles.map(async t=>{const A=await load(t);if(![t.x0,t.x1,t.y0,t.y1].every(Number.isFinite)||t.x1<=t.x0||t.y1<=t.y0||Math.abs(t.x1-t.x0-A.width)>1e-7||Math.abs(t.y1-t.y0-A.height)>1e-7||A.data.length!==A.width*A.height*4)throw Error('invalid RGBA geometry');return A;}));
+            const clamp=(x,m)=>Math.max(0,Math.min(m,x));
+            const xs=[...new Set([0,width,...tiles.flatMap(t=>[clamp(t.x0,width),clamp(t.x1,width)])])].sort((a,b)=>a-b);
+            for(let i=1;i<xs.length;i++){const mid=(xs[i]+xs[i-1])/2;let end=0;for(const t of tiles.filter(t=>t.x0<=mid&&t.x1>=mid).sort((a,b)=>a.y0-b.y0)){if(t.y0>end)throw Error('vertical gap');end=Math.max(end,t.y1);}if(end<height)throw Error('coverage gap');}
+            const overlaps=[],edges=tiles.map(()=>[]);
+            for(let i=0;i<tiles.length;i++)for(let j=i+1;j<tiles.length;j++){const a=tiles[i],b=tiles[j],A=images[i],B=images[j];const l=Math.max(0,a.x0,b.x0),r=Math.min(width,a.x1,b.x1),t=Math.max(0,a.y0,b.y0),u=Math.min(height,a.y1,b.y1);if(r<=l||u<=t)continue;const dx=pixelOffset(a.x0,b.x0),dy=pixelOffset(a.y0,b.y0);let pixels=0;for(let ay=Math.max(0,Math.ceil(t-a.y0));ay<Math.min(A.height,Math.floor(u-a.y0));ay++)for(let ax=Math.max(0,Math.ceil(l-a.x0));ax<Math.min(A.width,Math.floor(r-a.x0));ax++){const bx=ax-dx,by=ay-dy;if(bx<0||by<0||bx>=B.width||by>=B.height)throw Error('overlap index bounds');const ai=(ay*A.width+ax)*4,bi=(by*B.width+bx)*4;if(!A.data.subarray(ai,ai+4).equals(B.data.subarray(bi,bi+4)))throw Error('overlap pixel mismatch');pixels++;}if(pixels){edges[i].push(j);edges[j].push(i);overlaps.push({a:a.name,b:b.name,pixels,mismatch:0});}}
+            const seen=new Set([0]),queue=[0];while(queue.length)for(const j of edges[queue.pop()])if(!seen.has(j)){seen.add(j);queue.push(j);}if(seen.size!==tiles.length)throw Error('disconnected overlap evidence');return overlaps;
+          }
+          const source=new PNG({width:6,height:6});
+          for(let i=0;i<36;i++)source.data.set([i,255-i,i*3,100+i],i*4);
+          const tiles=[];const encoded=new Map();
+          for(const y of [0,2])for(const x of [0,2]){
+            const p=new PNG({width:4,height:4});
+            for(let row=0;row<4;row++)source.data.copy(p.data,row*16,((y+row)*6+x)*4,((y+row)*6+x+4)*4);
+            const name=`${x}-${y}`;const bytes=PNG.sync.write(p);const decoded=PNG.sync.read(bytes);
+            assert.equal(decoded.width,4);assert.equal(decoded.height,4);assert.deepEqual(decoded.data,p.data);
+            encoded.set(name,bytes);tiles.push({name,x0:x,x1:x+4,y0:y,y1:y+4});
+          }
+          const load=async t=>PNG.sync.read(encoded.get(t.name));
+          const overlaps=await validateTiles(tiles,6,6,load);assert.equal(overlaps.length,6);
+          await assert.rejects(()=>validateTiles(tiles.slice(0,3),6,6,load),/gap/);
+          const bad=await load(tiles[3]);bad.data[0]^=1;encoded.set(tiles[3].name,PNG.sync.write(bad));
+          await assert.rejects(()=>validateTiles(tiles,6,6,load),/pixel mismatch/);
+          writeFileSync('adp-g02-diagnostic-evidence/png-preflight.json',JSON.stringify({version:'7.0.0',status:'PASS',roundTrips:4,overlaps:overlaps.length,negativeCases:2}));
+          NODE
+      - run: npx playwright install --with-deps chromium
+      - name: Differential experiment
+        run: |
+          node --input-type=module <<'NODE'
+          import {chromium} from 'playwright';
+          import {PNG} from 'pngjs';
+          import {rehearseDistribution,inventory,distributionPaths} from './candidate-v7/tools/distribution-rehearsal.mjs';
+          import {readFile,writeFile,mkdir,readdir} from 'node:fs/promises';
+          import {createHash} from 'node:crypto';
+          import {execFileSync} from 'node:child_process';
+          import {createServer} from 'node:http';
+          import {join,extname} from 'node:path';
+          const out='adp-g02-diagnostic-evidence', sha='9256d2dcda24cde630eaf78a111a1e45b92e13f1';
+          const hash=b=>createHash('sha256').update(b).digest('hex');
+          const git=(...a)=>execFileSync('git',a,{encoding:'utf8'}).trim();
+          const report={schema:1,source:sha,head:git('rev-parse','HEAD'),candidateTree:git('rev-parse','HEAD:candidate-v7'),historicalArtifact:17947671440,publicationAuthorized:false,results:[],files:[],status:'FAIL'};
+          let browser,server;
+          await mkdir(out,{recursive:true});
+          const save=async(n,v)=>writeFile(join(out,n),JSON.stringify(v,null,2));
+          const settle=p=>p.evaluate(async()=>{await document.fonts.ready;await Promise.all([...document.images].map(i=>i.decode()));await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));});
+          const geom=f=>f.evaluate(e=>{const rect=n=>{const r=n.getBoundingClientRect();return {x:r.x+scrollX,y:r.y+scrollY,width:r.width,height:r.height,right:r.right+scrollX,bottom:r.bottom+scrollY};};const v=e.querySelector('.diagram-viewport'),i=e.querySelector('img'),b=e.querySelector('button');return {figure:rect(e),image:rect(i),viewport:rect(v),scrollX,scrollY,innerWidth,innerHeight,dpr:devicePixelRatio,documentHeight:document.documentElement.scrollHeight,documentWidth:document.documentElement.scrollWidth,left:v.scrollLeft,client:v.clientWidth,scroll:v.scrollWidth,mode:e.dataset.diagramMode,narrow:e.dataset.diagramNarrow,button:b.hidden,expanded:b.getAttribute('aria-expanded'),hint:e.querySelector('.diagram-hint').hidden,src:i.src,storage:localStorage.length+sessionStorage.length};});
+          const same=(a,b)=>['figure','image','viewport'].every(k=>Object.keys(a[k]).every(p=>Math.abs(a[k][p]-b[k][p])<=.01))&&['left','mode','narrow','expanded','hint','src','innerWidth','innerHeight','dpr','documentHeight','documentWidth','scrollX','scrollY','storage','button','client','scroll'].every(k=>a[k]===b[k]);
+          function instrument(){const events=[];let dropped=0;const push=(type,data)=>{if(events.length<50000)events.push({t:performance.now(),type,data});else dropped++;};const id=e=>{const a=[];for(let n=e;n?.nodeType===1;n=n.parentElement)a.unshift(n.tagName+':'+[...n.parentElement?.children||[]].indexOf(n));return a.join('/');};const rect=e=>{const r=e.getBoundingClientRect();return [r.x+scrollX,r.y+scrollY,r.width,r.height];};const view=()=>({innerWidth,innerHeight,scrollX,scrollY,documentHeight:document.documentElement.scrollHeight,visualViewport:visualViewport&&[visualViewport.width,visualViewport.height,visualViewport.offsetTop,visualViewport.scale]});const ro=new ResizeObserver(es=>push('resizeObserver',es.map(e=>[id(e.target),rect(e.target)])));const mo=new MutationObserver(es=>push('mutation',es.map(e=>({id:id(e.target.nodeType===1?e.target:e.target.parentElement),type:e.type,attribute:e.attributeName,old:e.oldValue}))));window.__adpTrace={start(){for(const e of document.querySelectorAll('.lesson-redesign, .lesson-redesign *'))ro.observe(e);mo.observe(document.documentElement,{subtree:true,attributes:true,attributeOldValue:true,childList:true,characterData:true,characterDataOldValue:true});},snapshot(label){const f=document.querySelector('figure[data-visual-id="VIS-intro-intro-machine-types"]');push(label,{view:view(),elements:[...document.querySelectorAll('.lesson-redesign, .lesson-redesign *')].filter(e=>e===f||e.compareDocumentPosition(f)&Node.DOCUMENT_POSITION_FOLLOWING).map(e=>({id:id(e),rect:rect(e),hidden:e.hidden,display:getComputedStyle(e).display,anchor:getComputedStyle(e).overflowAnchor}))});},finish(){ro.disconnect();mo.disconnect();return {events,dropped};}};addEventListener('resize',()=>push('windowResize',view()));addEventListener('scroll',()=>push('scroll',view()),true);visualViewport?.addEventListener('resize',()=>push('visualResize',view()));visualViewport?.addEventListener('scroll',()=>push('visualScroll',view()));}
+          const mark=(p,label)=>p.evaluate(l=>window.__adpTrace.snapshot(l),label);
+          const clipFor=(g,native=false)=>{const sx=native?g.scrollX:0,sy=native?g.scrollY:0;const x=Math.floor(g.figure.x-sx),y=Math.floor(g.figure.y-sy);return {x,y,width:Math.ceil(g.figure.right-sx)-x,height:Math.ceil(g.figure.bottom-sy)-y};};
+          const pixelIndex=(coordinate,origin)=>Math.ceil(coordinate-origin-1e-9);
+          const pixelOffset=(a,b)=>{const d=b-a;if(Math.abs(d-Math.round(d))>1e-7)throw Error('nonaligned overlap');return Math.round(d);};
+          async function validateTiles(tiles,width,height,load){
+            if(!tiles.length||!Number.isFinite(width)||!Number.isFinite(height)||width<=0||height<=0)throw Error('empty coverage');
+            const images=await Promise.all(tiles.map(async t=>{const A=await load(t);if(![t.x0,t.x1,t.y0,t.y1].every(Number.isFinite)||t.x1<=t.x0||t.y1<=t.y0||Math.abs(t.x1-t.x0-A.width)>1e-7||Math.abs(t.y1-t.y0-A.height)>1e-7||A.data.length!==A.width*A.height*4)throw Error('invalid RGBA geometry');return A;}));
+            const clamp=(x,m)=>Math.max(0,Math.min(m,x));
+            const xs=[...new Set([0,width,...tiles.flatMap(t=>[clamp(t.x0,width),clamp(t.x1,width)])])].sort((a,b)=>a-b);
+            for(let i=1;i<xs.length;i++){const mid=(xs[i]+xs[i-1])/2;let end=0;for(const t of tiles.filter(t=>t.x0<=mid&&t.x1>=mid).sort((a,b)=>a.y0-b.y0)){if(t.y0>end)throw Error('vertical gap');end=Math.max(end,t.y1);}if(end<height)throw Error('coverage gap');}
+            const overlaps=[],edges=tiles.map(()=>[]);
+            for(let i=0;i<tiles.length;i++)for(let j=i+1;j<tiles.length;j++){const a=tiles[i],b=tiles[j],A=images[i],B=images[j];const l=Math.max(0,a.x0,b.x0),r=Math.min(width,a.x1,b.x1),t=Math.max(0,a.y0,b.y0),u=Math.min(height,a.y1,b.y1);if(r<=l||u<=t)continue;const dx=pixelOffset(a.x0,b.x0),dy=pixelOffset(a.y0,b.y0);let pixels=0;for(let ay=Math.max(0,Math.ceil(t-a.y0));ay<Math.min(A.height,Math.floor(u-a.y0));ay++)for(let ax=Math.max(0,Math.ceil(l-a.x0));ax<Math.min(A.width,Math.floor(r-a.x0));ax++){const bx=ax-dx,by=ay-dy;if(bx<0||by<0||bx>=B.width||by>=B.height)throw Error('overlap index bounds');const ai=(ay*A.width+ax)*4,bi=(by*B.width+bx)*4;if(!A.data.subarray(ai,ai+4).equals(B.data.subarray(bi,bi+4)))throw Error('overlap pixel mismatch');pixels++;}if(pixels){edges[i].push(j);edges[j].push(i);overlaps.push({a:a.name,b:b.name,pixels,mismatch:0});}}
+            const seen=new Set([0]),queue=[0];while(queue.length)for(const j of edges[queue.pop()])if(!seen.has(j)){seen.add(j);queue.push(j);}if(seen.size!==tiles.length)throw Error('disconnected overlap evidence');return overlaps;
+          }
+          async function shot(p,f,name,full,clip){const before=await geom(f);await mark(p,'before:'+name);const bytes=await p.screenshot({path:join(out,name+'.png'),fullPage:full,clip,scale:'css',animations:'disabled',caret:'hide'});const after=await geom(f);await mark(p,'after:'+name);const decoded=PNG.sync.read(bytes);const dimensions=[decoded.width,decoded.height];return {name,before,after,clip,dimensions,sha256:hash(bytes),stable:same(before,after),exact:dimensions[0]===clip.width&&dimensions[1]===clip.height};}
+          try{
+           const {root,publicationAuthorized}=await rehearseDistribution();const paths=await inventory(root);const allowed=new Set(distributionPaths);if(publicationAuthorized!==false||paths.length!==133||allowed.size!==133||paths.some(p=>!allowed.has(p)))throw Error('distribution guard');const files=new Map();for(const p of paths){const b=await readFile(join(root,p));const blob=createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex');if(blob!==git('rev-parse',sha+':candidate-v7/'+p))throw Error('blob mismatch '+p);files.set(p,b);report.files.push({path:p,blob});}
+           const mime={'.html':'text/html; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json; charset=utf-8'};server=createServer((req,res)=>{const p=new URL(req.url,'http://127.0.0.1').pathname.slice(1)||'index.html';if(req.method!=='GET'||!files.has(p)){res.writeHead(404);return res.end();}res.writeHead(200,{'Content-Type':mime[extname(p)]||'application/octet-stream','Cache-Control':'no-store'});res.end(files.get(p));});await new Promise((r,j)=>{server.once('error',j);server.listen(0,'127.0.0.1',r);});const origin='http://127.0.0.1:'+server.address().port;
+           browser=await chromium.launch();report.browser=browser.version();await save('environment.json',{browser:report.browser,node:process.version,runner:process.env.ImageVersion,os:process.env.RUNNER_OS});if(report.browser!=='141.0.7390.37')throw Error('Chromium mismatch');
+           for(let rep=1;rep<=5;rep++)for(const method of ['control','fullPage','viewport']){const result={rep,method,shots:[],errors:[],blocked:0};report.results.push(result);const c=await browser.newContext({viewport:{width:320,height:844},deviceScaleFactor:1,locale:'ro-RO',serviceWorkers:'block'});let p;try{await c.route('**/*',r=>{if(new URL(r.request().url()).origin===origin)return r.continue();result.blocked++;return r.abort();});await c.addInitScript(instrument);p=await c.newPage();p.on('pageerror',e=>result.errors.push(String(e)));await p.goto(origin+'/index.html?view=training&lang=ro&module=intro&lesson=intro-intro#visual-lab');await p.locator('#lesson-section-panel[data-ready=true]').waitFor();await p.evaluate(()=>document.documentElement.style.fontSize='200%');await settle(p);const f=p.locator('figure[data-visual-id="VIS-intro-intro-machine-types"]');await p.evaluate(()=>window.__adpTrace.start());await mark(p,'before-original-scroll');result.preScroll=await geom(f);await f.scrollIntoViewIfNeeded();await settle(p);await mark(p,'after-original-scroll');await settle(p);const g=await geom(f);await settle(p);if(!same(g,await geom(f))||g.innerWidth!==320||g.innerHeight!==844||g.dpr!==1||g.mode!=='fit'||g.storage||g.documentWidth>321)throw Error('initial state');result.initial=g;result.originalContext={priorCaptures:0,firstLesson:'intro-intro',firstFigure:'VIS-intro-intro-machine-types',historicalInitialScrollY:6017,historicalSettledScrollY:21414,scope:'fresh context; prior browser-wide contexts not replayed'};await mark(p,'initial');if(method==='control'){await p.waitForTimeout(1000);result.after=await geom(f);result.stable=same(g,result.after);}else{const clip=clipFor(g,method==='viewport');if(method==='viewport'){if(clip.x<0||clip.y<0||clip.x+clip.width>320||clip.y+clip.height>844)throw Error('figure outside viewport');}const s=await shot(p,f,`${method}-${rep}`,method==='fullPage',clip);result.shots.push(s);result.stable=s.stable&&s.exact;}
+           // EXP-07: native viewport tiles of the visible SVG, using actual scroll positions.
+           if(method==='viewport'&&result.stable){await f.locator('.diagram-controls button').click();await settle(p);const v=f.locator('.diagram-viewport');const base=await geom(f);if(base.mode!=='readable'||base.scroll<=base.client)throw Error('readable state');const tiles=[];const step=base.client-Math.min(64,Math.floor(base.client/4));for(let x=0;;x+=step){await v.evaluate((e,x)=>e.scrollLeft=x,x);await settle(p);let a=await geom(f);const left=Math.max(a.image.x,a.viewport.x),right=Math.min(a.image.right,a.viewport.right);const top=a.image.y,bottom=a.image.bottom;for(let y=top;;){await p.evaluate(y=>window.scrollTo(0,Math.floor(y)),y);await settle(p);a=await geom(f);if(a.mode!=='readable'||a.src!==base.src||Math.abs(a.image.width-base.image.width)>.01||Math.abs(a.image.height-base.image.height)>.01)throw Error('tile state');const l=Math.floor(left-a.scrollX),r=Math.ceil(right-a.scrollX),t=Math.max(0,Math.floor(top-a.scrollY)),b=Math.min(844,Math.ceil(bottom-a.scrollY));if(l<0||r>320||r<=l||b<=t)throw Error('tile bounds');const s=await shot(p,f,`tile-${rep}-${tiles.length}`,false,{x:l,y:t,width:r-l,height:b-t});result.shots.push(s);if(!s.stable||!s.exact)throw Error('tile instability');tiles.push({name:s.name,x0:l+a.scrollX-a.image.x,x1:r+a.scrollX-a.image.x,y0:t+a.scrollY-a.image.y,y1:b+a.scrollY-a.image.y});if(b+a.scrollY>=bottom)break;const next=b+a.scrollY-64;if(next<=y)throw Error('vertical progress');y=next;}if(a.left>=a.scroll-a.client)break;if(x>base.scroll+step)throw Error('horizontal progress');}result.tiles=tiles;result.overlaps=await validateTiles(tiles,base.image.width,base.image.height,async t=>PNG.sync.read(await readFile(join(out,t.name+'.png'))));result.coverage='PASS';}
+           }catch(e){result.failure=String(e);}finally{if(p){try{result.trace=await p.evaluate(()=>window.__adpTrace.finish());}catch(e){result.traceError=String(e);}}await c.close();await save('differential-results.json',report.results);}}
+           report.status=report.results.length===15&&report.results.every(r=>!r.failure&&!r.errors.length&&!r.blocked&&!r.trace?.dropped&&r.trace&&r.shots.every(s=>s.exact)&&(r.method!=='viewport'||(r.stable&&r.coverage==='PASS')))?'DIAGNOSTIC_COMPLETE':'INCOMPLETE';
+          }catch(e){report.failure=String(e);}finally{await browser?.close();if(server)await new Promise(r=>server.close(r));report.inventory=[];for(const n of (await readdir(out)).filter(n=>!['manifest.json','sha256.txt'].includes(n)).sort()){const b=await readFile(join(out,n));report.inventory.push({name:n,bytes:b.length,sha256:hash(b)});}await save('manifest.json',report);const names=(await readdir(out)).filter(n=>n!=='sha256.txt').sort();await writeFile(join(out,'sha256.txt'),(await Promise.all(names.map(async n=>hash(await readFile(join(out,n)))+'  '+n))).join('\n')+'\n');}if(report.status!=='DIAGNOSTIC_COMPLETE')process.exitCode=1;
+          NODE
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: always()
+        with:
+          name: adp-g02-diagnostic-evidence
+          path: adp-g02-diagnostic-evidence/
+          if-no-files-found: warn
+          retention-days: 14
