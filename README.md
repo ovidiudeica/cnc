@@ -4,9 +4,11 @@ Independent UK professional development portfolio, progressing from logistics an
 
 [Public bilingual learning platform](https://ovidiudeica.github.io/cnc/)
 
-## V7 — Current public educational release (2026-12-27)
+## V7 — Current public educational release (MNT-03 maintenance, 2026-12-28)
 
-The current public platform is the scoped V7 educational release at the link above. Published commit `237af72696c54e56e1d292663704c5b68bdafda1`; Docs Tree `a58f19457dfb5f14551e29a52033b2c18a5111fe`. Pages deployment SUCCESS, CI 4/4 PASS, published payload 133/133 PASS. Owner FA-01–04 SCOPED ACCEPTED for this release only. The platform offers 4 stages, 24 modules and 192 lessons (3 developed theory lessons, 189 explicitly identified summaries), with English/Romanian content and 12 technical collections. No practical competence, certification, independent exhaustive CNC validation or private-data processing is authorized. All historical blockers and DEC suspension remain in force. See [release acceptance](V7_PUBLIC_RELEASE_ACCEPTANCE.md), [CTDMR](CTDMR.md) and [current maintenance rules](MAINTENANCE.md). Historic V6 sections below are retained as release history, not current operating instructions.
+Current software publication `667adffbe53997f7d9785af34438f2d71401cb37`; Docs Tree `f2cfd4b7b3adc1536415d0da17594ca8f0cd3e58`. MNT-03 permanent closure 13/13 PASS; see [maintenance acceptance](MNT_03_PERMANENT_ACCEPTANCE.md). The following paragraph records the original scoped release identity and acceptance, not the current payload.
+
+The original scoped V7 educational release was published at commit `237af72696c54e56e1d292663704c5b68bdafda1`; Docs Tree `a58f19457dfb5f14551e29a52033b2c18a5111fe`. Pages deployment SUCCESS, CI 4/4 PASS, published payload 133/133 PASS. Owner FA-01–04 SCOPED ACCEPTED for this release only. The platform offers 4 stages, 24 modules and 192 lessons (3 developed theory lessons, 189 explicitly identified summaries), with English/Romanian content and 12 technical collections. No practical competence, certification, independent exhaustive CNC validation or private-data processing is authorized. All historical blockers and DEC suspension remain in force. See [release acceptance](V7_PUBLIC_RELEASE_ACCEPTANCE.md), [CTDMR](CTDMR.md) and [current maintenance rules](MAINTENANCE.md). Historic V6 sections below are retained as release history, not current operating instructions.
 
 ## Version 6.2.3 — Reliability & Quality Assurance (historical)
 

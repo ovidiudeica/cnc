@@ -1,3 +1,7 @@
+# V7 — MNT-09 documentary reconciliation
+
+- Record prior MNT-03 permanent closure 13/13, documentary CI 4/4 and Pages PASS, four artifacts and fourteen log archives with provenance limits. Clarify current and historical release identities. Documentation only; MNT-09 automated acceptance pending. No software or gate changes.
+
 # V7 — MNT-03 reference maintenance (2026-12-28)
 
 - Published 667adffbe53997f7d9785af34438f2d71401cb37; exact six-file overlay, CI 4/4, Pages PASS, live EN/RO 2/2. MNT-03 CLOSED; [permanent evidence](MNT_03_PERMANENT_ACCEPTANCE.md). Haas HTTP 403 advisory; technical verification pending. Historical acceptances and restrictions unchanged.
