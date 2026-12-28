@@ -507,13 +507,21 @@ test('SRN same-page alias history and wrong context fail closed',async({page})=>
  const id=await page.locator('#documentation-results details[open]').getAttribute('id');expect(id).toMatch(/^DOC-[a-z]/);
  await page.evaluate(()=>{location.hash='DOC-002';});await expect.poll(()=>new URL(page.url()).hash).toMatch(/^#DOC-[a-z]/);await expect(page.locator('[id="'+(new URL(page.url()).hash.slice(1))+'"]')).toHaveAttribute('open','');
 });
-test('SRN reference review preserves sources and distinguishes alternate and indexed-only',async({page})=>{
- await page.goto('http://127.0.0.1:8766/index.html?view=library&record=documentation&lang=en#DOC-haas-mill-m-codes-ro');
- const list=page.locator('#documentation-results'),haas=list.locator('#DOC-haas-mill-m-codes-ro');
- await expect(list.locator('[data-reference-availability=retrieved]')).toHaveCount(22);await expect(haas).toHaveAttribute('data-reference-availability','alternate-retrieved');
- await expect(haas.getByRole('link',{name:'Checked official alternate'})).toHaveAttribute('href','https://www.haascnc.com/ro/service/online-operator-s-manuals/mill-operator-s-manual/mill---m-codes.html');
- await expect(haas.getByRole('link',{name:'Original documentation'})).toHaveAttribute('href','https://legacy-aem.haascnc.com/ro/service/online-operator-s-manuals/mill-operator-s-manual/mill---m-codes.html');
- await expect(list.locator('#DOC-ilac-g8')).toHaveAttribute('data-reference-availability','indexed-only');await expect(haas).toContainText('Full technical verification pending');
+test('SRN reference review preserves sources and distinguishes retrieved and indexed-only',async({page})=>{
+ const official='https://www.haascnc.com/ro/service/online-operator-s-manuals/mill-operator-s-manual/mill---m-codes.html',historical='https://legacy-aem.haascnc.com/ro/service/online-operator-s-manuals/mill-operator-s-manual/mill---m-codes.html',affected=["HAAS-MILL-M00","HAAS-MILL-M01","HAAS-MILL-M02","HAAS-MILL-M03","HAAS-MILL-M04","HAAS-MILL-M05","HAAS-MILL-M06","HAAS-MILL-M08","HAAS-MILL-M09","HAAS-MILL-M19","HAAS-MILL-M30","HAAS-MILL-M98","HAAS-MILL-M99"];
+ for(const lang of ['en','ro']){
+  await page.goto('http://127.0.0.1:8766/index.html?view=library&record=documentation&lang='+lang+'#DOC-014');
+  const list=page.locator('#documentation-results'),haas=list.locator('#DOC-haas-mill-m-codes-ro');
+  await expect(list.locator('details')).toHaveCount(24);await expect(list.locator('[data-reference-availability=retrieved]')).toHaveCount(23);await expect(list.locator('[data-reference-availability=alternate-retrieved]')).toHaveCount(0);await expect(list.locator('[data-reference-availability=indexed-only]')).toHaveCount(1);
+  await expect(haas).toHaveAttribute('data-reference-availability','retrieved');await expect(haas).toHaveAttribute('data-legacy-id','DOC-014');await expect(haas).toHaveAttribute('open','');await expect.poll(()=>new URL(page.url()).hash).toBe('#DOC-haas-mill-m-codes-ro');
+  const link=haas.getByRole('link',{name:lang==='ro'?'Documentația originală':'Original documentation',exact:true});await expect(link).toHaveAttribute('href',official);await expect(link).toHaveAttribute('target','_blank');await expect(link).toHaveAttribute('rel','noopener noreferrer');
+  await expect(haas.getByRole('link',{name:lang==='ro'?'Alternativă oficială verificată':'Checked official alternate',exact:true})).toHaveCount(0);await expect(list.locator('a[href="'+historical+'"]')).toHaveCount(0);
+  await expect(list.locator('#DOC-ilac-g8')).toHaveAttribute('data-reference-availability','indexed-only');await expect(haas).toContainText(lang==='ro'?'Verificare tehnică integrală în așteptare':'Full technical verification pending');await expect(haas).toContainText('2026-12-28');
+  await expect(haas.locator('ul a')).toHaveCount(13);for(const id of affected)await expect(haas.getByRole('link',{name:id,exact:true})).toHaveAttribute('href','?view=library&lang='+lang+'&record=gm-code#'+id);
+  await page.goto('http://127.0.0.1:8766/index.html?view=library&record=gm-code&lang='+lang+'#'+affected[0]);
+  await expect(page.locator('#code-results details')).toHaveCount(50);await expect(page.locator('#code-results a[href="'+official+'"]')).toHaveCount(13);await expect(page.locator('#code-results a[href="'+historical+'"]')).toHaveCount(0);
+  for(const id of affected){const item=page.locator('#code-results #'+id);const source=item.locator('a[href="'+official+'"]');await expect(source).toHaveCount(1);await expect(source).toHaveAttribute('rel','noopener noreferrer');await expect(item).toContainText('Not execution validated.');await expect(item).toContainText(lang==='ro'?'Nu este un program executabil.':'Not a runnable program.');}
+ }
 });
 
 for(const lang of ['en','ro'])test('PES educational status without public print '+lang,async({page})=>{await page.goto('http://127.0.0.1:8766/training.html?lesson=intro-intro&lang='+lang+'#theory');await expect(page.locator('[data-educational-status]')).toHaveAttribute('data-educational-status','developed-theory');await expect(page.locator('.lesson-print-button,#lesson-print-profile,#lesson-print-sheet')).toHaveCount(0);expect(await page.evaluate(()=>localStorage.length+sessionStorage.length)).toBe(0);});

@@ -172,13 +172,13 @@ const rows=[
   {
     "id": "DOC-haas-mill-m-codes-ro",
     "legacyId": "DOC-014",
-    "url": "https://legacy-aem.haascnc.com/ro/service/online-operator-s-manuals/mill-operator-s-manual/mill---m-codes.html",
+    "url": "https://www.haascnc.com/ro/service/online-operator-s-manuals/mill-operator-s-manual/mill---m-codes.html",
     "review": {
-      "checkedAt": "2026-12-24",
-      "availability": "alternate-retrieved",
-      "edition": "Romanian Mill chapter 18 on alternate URL",
-      "scope": "Original not retrieved; official alternate checked, not universal M-code behavior.",
-      "alternate": "https://www.haascnc.com/ro/service/online-operator-s-manuals/mill-operator-s-manual/mill---m-codes.html",
+      "checkedAt": "2026-12-28",
+      "availability": "retrieved",
+      "edition": "Romanian Mill chapter 18; exact edition not independently identified",
+      "scope": "Official Romanian chapter retrieved in Opera on 2026-12-28 (www URL opened at https://haascnc.com/ro/service/online-operator-s-manuals/mill-operator-s-manual/mill---m-codes.html); HTTP status not independently measured. Historical original https://legacy-aem.haascnc.com/ro/service/online-operator-s-manuals/mill-operator-s-manual/mill---m-codes.html was not retrieved in the 2026-12-24 review (alternate-retrieved). Reference only; not universal M-code behavior or execution validation.",
+      "alternate": null,
       "evidence": null
     }
   },
