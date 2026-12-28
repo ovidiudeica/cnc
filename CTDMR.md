@@ -1,6 +1,10 @@
 # V7 — Consolidated Technical Debt & Maintenance Register (CTDMR)
 
-## Current disposition — 2026-12-27, after scoped FA-04 acceptance
+## MNT-03 disposition — 2026-12-28
+
+MNT-03 CLOSED for `667adffbe53997f7d9785af34438f2d71401cb37` only; [permanent evidence](MNT_03_PERMANENT_ACCEPTANCE.md). Haas reference publication accepted EN/RO; HTTP 403 remains advisory and full technical verification pending. SR08-OBS-01 remains OPEN for unresolved external availability; no historical B/RN status, counts or other observation changed. Feature Freeze, SIM-01–14 and all formal restrictions remain in force.
+
+## Current disposition — 2026-12-27, after scoped FA-04 acceptance (historical release scope)
 
 This addendum governs the public educational release only. The original strategic register below is an unchanged historical snapshot; historical statuses and proposed/pre-release labels in that snapshot are not current operational instructions. Do not count dependent registers as additional canonical B IDs. See [public release acceptance](V7_PUBLIC_RELEASE_ACCEPTANCE.md) for exact SHA, evidence and RN01–14. Release commit `237af72696c54e56e1d292663704c5b68bdafda1`; Docs Tree `a58f19457dfb5f14551e29a52033b2c18a5111fe`. FA-01–04 SCOPED ACCEPTED, not global gates. SR-07 CLOSED; SR-08 owner acceptance granted, permanent record integration authorized; documentary closure subject to verification of the single approved documentation-only commit and applicable automatic runs. B02/B03 PARTIAL — DEFERRED POST-RELEASE MAINTENANCE, scoped low residual risk accepted for six historical fields only; no assertion that all history is safe. B24 U; B32 PARTIAL; GTH-08 OPEN. B01–41 historical counts 6 R / 18 P / 15 O / 1 U / 1 U-BLOCKED remain unchanged. Mandatory public-release dispositions accepted; conditional private-data, recovery, authentication and historical production gates remain in force. RN08/10/11 PARTIAL; RN13 ACCEPTED LIMITATION (old Pages URL observed 404); RN14 SCOPED ACCEPTED / historical recovery incomplete. Other RN items are scoped PASS as recorded in release report.
 

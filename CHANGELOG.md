@@ -1,3 +1,7 @@
+# V7 — MNT-03 reference maintenance (2026-12-28)
+
+- Published 667adffbe53997f7d9785af34438f2d71401cb37; exact six-file overlay, CI 4/4, Pages PASS, live EN/RO 2/2. MNT-03 CLOSED; [permanent evidence](MNT_03_PERMANENT_ACCEPTANCE.md). Haas HTTP 403 advisory; technical verification pending. Historical acceptances and restrictions unchanged.
+
 # V7 — Public educational release (2026-12-27, scoped owner acceptance)
 
 - Repository renamed to `cnc` with unchanged repository ID. Official site: https://ovidiudeica.github.io/cnc/. Old Pages address observed 404; accepted limitation.

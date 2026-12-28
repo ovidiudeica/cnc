@@ -1,6 +1,10 @@
 # Maintenance — current V7 public educational release
 
-## Current rules (2026-12-27)
+## Current MNT-03 payload (2026-12-28)
+
+Current software publication `667adffbe53997f7d9785af34438f2d71401cb37`; Candidate Tree `b5e1558ff8127491339c8b71a948d127cd60e307`, Docs Tree `f2cfd4b7b3adc1536415d0da17594ca8f0cd3e58`. MNT-03 CLOSED; [permanent evidence](MNT_03_PERMANENT_ACCEPTANCE.md). The original scoped FA acceptance below remains historical and unchanged; no new authorization or gate lifting.
+
+## Current rules (2026-12-27; original release identity)
 
 The current release is identified by [V7 public release acceptance](V7_PUBLIC_RELEASE_ACCEPTANCE.md) and [CTDMR](CTDMR.md). GitHub Pages publishes `main/docs` at https://ovidiudeica.github.io/cnc/ with HTTPS enforced. The accepted release commit is `237af72696c54e56e1d292663704c5b68bdafda1`; Docs Tree `a58f19457dfb5f14551e29a52033b2c18a5111fe`. A documentation-only HEAD change does not change the approved payload.
 
