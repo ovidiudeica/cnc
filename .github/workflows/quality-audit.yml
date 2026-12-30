@@ -7,10 +7,19 @@ permissions:
   contents: read
 jobs:
   verify:
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/v7-delivery-validation'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        if: github.ref == 'refs/heads/main'
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            docs
+            .github/f5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        if: github.ref == 'refs/heads/v7-delivery-validation'
         with:
           persist-credentials: false
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
@@ -21,7 +30,11 @@ jobs:
       - run: |
           python3 -m http.server 8766 --bind 127.0.0.1 --directory docs >/tmp/v7-docs.log 2>&1 &
           for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8766/index.html >/dev/null && break; sleep 1; done
-          npx playwright test candidate-v7/maintenance.spec.mjs --browser=all --reporter=list
+          if [ "$GITHUB_REF" = refs/heads/main ]; then
+            npx playwright test .github/f5/maintenance.spec.mjs --browser=all --reporter=list
+          else
+            npx playwright test candidate-v7/maintenance.spec.mjs --browser=all --reporter=list
+          fi
           export CHROME_PATH="$(node --input-type=module -e "import {chromium} from 'playwright'; console.log(chromium.executablePath())")"
           mkdir -p lighthouse-evidence
           for view in home about training library; do
