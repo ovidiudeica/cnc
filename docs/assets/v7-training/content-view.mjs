@@ -26,12 +26,12 @@ export async function renderContent(panel,section,moduleId,lessonId,lang,signal)
  if(signal?.aborted||!target.isConnected)return;placeholder?.remove();
  if(section==='theory'){
  target.append(el('p',l.body[lang]));
- if(l.objectives.length){target.append(el('h4',tr('Objectives','Obiective')));const ul=el('ul');for(const o of l.objectives)ul.append(el('li',o[lang]));target.append(ul);}
+ if(l.objectives.length){target.append(el('h4',tr('Lesson objectives — not personal outcomes','Obiectivele lecției — nu rezultate personale')));const ul=el('ul');for(const o of l.objectives)ul.append(el('li',o[lang]));target.append(ul);}
  for(const [i,b] of [...l.studySections,...l.examples].entries()){const article=el('article'),h=el('h4',b.title[lang]);if(i<l.studySections.length){const identity=stableTopic(b,lessonId);h.id=identity.id;h.dataset.legacyAnchor=identity.alias;h.tabIndex=-1;}article.append(h,el('p',b.body[lang]));target.append(article);}
- const status=el('p',statusLabel(l,lang));status.dataset.educationalStatus=educationalStatus(l);target.prepend(status);
+ const status=el('p',statusLabel(l,lang));status.dataset.educationalStatus=educationalStatus(l);target.prepend(status);const headerNote=panel.closest('.lesson-redesign')?.querySelector('.lesson-header .lesson-educational-note');if(headerNote)headerNote.textContent=statusLabel(l,lang);const next=el('a',tr('Explore Visual Lab','Explorează laboratorul vizual'));next.href='#visual-lab';next.className='mep-cta';target.append(next);
  }else{
  const diagrams=[];
- for(const source of l.visuals){const v=projectVisual(source,lang),f=el('figure');f.dataset.visualId=v.id;const img=el('img');img.alt=v.title;img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(v.svg);
+ for(const source of l.visuals){const v=projectVisual(source,lang),f=el('figure');f.dataset.visualId=v.id;f.id=v.id;f.tabIndex=-1;const img=el('img');img.alt=v.title;img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(v.svg);
   const {width,readable}=diagramSize(v.svg);f.classList.add('diagram-viewer');f.dataset.diagramMode='fit';f.style.setProperty('--diagram-native-width',width+'px');f.style.setProperty('--diagram-readable-width',readable/16+'rem');
   const controls=el('div');controls.className='diagram-controls';controls.hidden=true;
   const toggle=el('button',tr('Readable view','Vizualizare lizibilă'));toggle.type='button';toggle.setAttribute('aria-controls','diagram-'+v.id);toggle.setAttribute('aria-expanded','false');controls.append(toggle);

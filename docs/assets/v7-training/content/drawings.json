@@ -11,8 +11,8 @@
   },
   "drawings-02": {
     "body": {
-      "en": "Orthographic views represent a part from different directions. Section views reveal internal features. Dimensions specify size or location; do not infer an unspecified dimension by scaling a drawing. Check: convert 25.4 mm to inches using 1 in = 25.4 mm.",
-      "ro": "Vederile ortogonale reprezintă piesa din direcții diferite. Secțiunile evidențiază elementele interne. Cotele specifică dimensiunea sau poziția; nu deduce o cotă nespecificată prin măsurarea desenului la scară. Verificare: transformă 25,4 mm în inci folosind 1 in = 25,4 mm."
+      "en": "Orthographic views represent a part from different directions. Section views reveal internal features. Dimensions specify size or location; do not infer an unspecified dimension by scaling a drawing. Using 1 in = 25.4 mm, the conversion is 25.4 ÷ 25.4 = 1 in.",
+      "ro": "Vederile ortogonale reprezintă piesa din direcții diferite. Secțiunile evidențiază elementele interne. Cotele specifică dimensiunea sau poziția; nu deduce o cotă nespecificată prin măsurarea desenului la scară. Folosind 1 in = 25,4 mm, conversia este 25,4 ÷ 25,4 = 1 in."
     },
     "objectives": [],
     "studySections": [],
@@ -27,7 +27,7 @@
           "en": "Aligned front, top and side views of a simple block; third-angle layout.",
           "ro": "Vederi frontală, de sus și laterală aliniate; dispunere în proiecție de unghiul al treilea."
         },
-        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 650 310\"><defs><marker id=\"a\" markerWidth=\"7\" markerHeight=\"7\" refX=\"6\" refY=\"3\" orient=\"auto\"><path d=\"M0 0L6 3L0 6Z\" fill=\"#334155\"/></marker></defs><rect width=\"650\" height=\"310\" rx=\"12\" fill=\"#f8fafc\"/><g font-family=\"Arial,sans-serif\" font-size=\"17\" fill=\"#0f172a\"><g fill=\"#e2e8f0\" stroke=\"#334155\" stroke-width=\"2\"><rect x=\"110\" y=\"35\" width=\"230\" height=\"85\"/><rect x=\"110\" y=\"155\" width=\"230\" height=\"100\"/><rect x=\"375\" y=\"155\" width=\"85\" height=\"100\"/></g><path d=\"M110 120V155M340 120V155M340 155H375M340 255H375\" stroke=\"#94a3b8\" stroke-dasharray=\"5 4\"/><text x=\"225\" y=\"85\" text-anchor=\"middle\">TOP</text><text x=\"225\" y=\"210\" text-anchor=\"middle\">FRONT</text><text x=\"418\" y=\"210\" text-anchor=\"middle\">SIDE</text></g></svg>",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 540 340\"><rect x=\"0\" y=\"0\" width=\"540\" height=\"340\" fill=\"#f8fafc\" stroke=\"none\" stroke-width=\"2\" rx=\"3\" /><line x1=\"70\" y1=\"15\" x2=\"70\" y2=\"315\" stroke=\"#567082\" stroke-width=\"2\" stroke-dasharray=\"6 5\" /><line x1=\"250\" y1=\"15\" x2=\"250\" y2=\"315\" stroke=\"#567082\" stroke-width=\"2\" stroke-dasharray=\"6 5\" /><line x1=\"55\" y1=\"160\" x2=\"500\" y2=\"160\" stroke=\"#567082\" stroke-width=\"2\" stroke-dasharray=\"6 5\" /><line x1=\"55\" y1=\"252\" x2=\"500\" y2=\"252\" stroke=\"#567082\" stroke-width=\"2\" stroke-dasharray=\"6 5\" /><rect x=\"70\" y=\"45\" width=\"180\" height=\"82\" fill=\"#e6eff5\" stroke=\"#20364a\" stroke-width=\"2\" rx=\"3\" /><rect x=\"70\" y=\"160\" width=\"180\" height=\"92\" fill=\"#e6eff5\" stroke=\"#20364a\" stroke-width=\"2\" rx=\"3\" /><rect x=\"320\" y=\"160\" width=\"82\" height=\"92\" fill=\"#e6eff5\" stroke=\"#20364a\" stroke-width=\"2\" rx=\"3\" /><text x=\"160\" y=\"35\" fill=\"#20364a\" font-size=\"17\" font-family=\"system-ui, sans-serif\" text-anchor=\"middle\">TOP</text><text x=\"160\" y=\"282\" fill=\"#20364a\" font-size=\"17\" font-family=\"system-ui, sans-serif\" text-anchor=\"middle\">FRONT</text><text x=\"361\" y=\"282\" fill=\"#20364a\" font-size=\"17\" font-family=\"system-ui, sans-serif\" text-anchor=\"middle\">SIDE</text></svg>",
         "id": "VIS-drawings-02-orthographic",
         "labels": {
           "TOP": {
@@ -48,8 +48,8 @@
   },
   "drawings-03": {
     "body": {
-      "en": "A dimension of 30 ± 0.02 mm permits 29.98–30.02 mm. Geometric tolerances may constrain form, orientation or location independently of size. Datum references establish a reference framework where specified. Check: calculate limits for 12 +0.03/−0.01 mm.",
-      "ro": "Cota 30 ± 0,02 mm permite 29,98–30,02 mm. Toleranțele geometrice pot limita forma, orientarea sau poziția independent de dimensiune. Referințele geometrice stabilesc un cadru de referință unde sunt specificate. Verificare: calculează limitele pentru 12 +0,03/−0,01 mm."
+      "en": "A dimension of 30 ± 0.02 mm permits 29.98–30.02 mm. Geometric tolerances may constrain form, orientation or location independently of size. Datum references establish a reference framework where specified. For 12 +0.03/−0.01 mm, the lower limit is 12 − 0.01 = 11.99 mm and the upper limit is 12 + 0.03 = 12.03 mm.",
+      "ro": "Cota 30 ± 0,02 mm permite 29,98–30,02 mm. Toleranțele geometrice pot limita forma, orientarea sau poziția independent de dimensiune. Referințele geometrice stabilesc un cadru de referință unde sunt specificate. Pentru 12 +0,03/−0,01 mm, limita inferioară este 12 − 0,01 = 11,99 mm, iar limita superioară este 12 + 0,03 = 12,03 mm."
     },
     "objectives": [],
     "studySections": [],
@@ -64,7 +64,7 @@
           "en": "20 ± 0.05 mm: limits 19.95 and 20.05 mm.",
           "ro": "20 ± 0,05 mm: limite 19,95 și 20,05 mm."
         },
-        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 650 310\"><defs><marker id=\"a\" markerWidth=\"7\" markerHeight=\"7\" refX=\"6\" refY=\"3\" orient=\"auto\"><path d=\"M0 0L6 3L0 6Z\" fill=\"#334155\"/></marker></defs><rect width=\"650\" height=\"310\" rx=\"12\" fill=\"#f8fafc\"/><g font-family=\"Arial,sans-serif\" font-size=\"17\" fill=\"#0f172a\"><rect x=\"150\" y=\"110\" width=\"350\" height=\"65\" fill=\"#bbf7d0\"/><path d=\"M65 142H585M150 95V190M325 95V190M500 95V190\" stroke=\"#334155\" stroke-width=\"2\"/><text x=\"150\" y=\"215\" text-anchor=\"middle\">19.95</text><text x=\"325\" y=\"215\" text-anchor=\"middle\">20.00</text><text x=\"500\" y=\"215\" text-anchor=\"middle\">20.05</text><text x=\"325\" y=\"90\" text-anchor=\"middle\">±0.05 mm</text></g></svg>",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 540 220\"><rect x=\"0\" y=\"0\" width=\"540\" height=\"220\" fill=\"#f8fafc\" stroke=\"none\" stroke-width=\"2\" rx=\"3\" /><line x1=\"40\" y1=\"112\" x2=\"500\" y2=\"112\" stroke=\"#567082\" stroke-width=\"2\" /><rect x=\"139.99999999999815\" y=\"95\" width=\"260.00000000000364\" height=\"34\" fill=\"#d8f1e9\" stroke=\"#087b70\" stroke-width=\"2\" rx=\"3\" /><line x1=\"139.99999999999815\" y1=\"83\" x2=\"139.99999999999815\" y2=\"141\" stroke=\"#20364a\" stroke-width=\"2\" /><text x=\"139.99999999999815\" y=\"167\" fill=\"#20364a\" font-size=\"17\" font-family=\"system-ui, sans-serif\" text-anchor=\"middle\">19.95</text><line x1=\"270.0\" y1=\"83\" x2=\"270.0\" y2=\"141\" stroke=\"#20364a\" stroke-width=\"2\" /><text x=\"270.0\" y=\"167\" fill=\"#20364a\" font-size=\"17\" font-family=\"system-ui, sans-serif\" text-anchor=\"middle\">20.00</text><line x1=\"400.0000000000018\" y1=\"83\" x2=\"400.0000000000018\" y2=\"141\" stroke=\"#20364a\" stroke-width=\"2\" /><text x=\"400.0000000000018\" y=\"167\" fill=\"#20364a\" font-size=\"17\" font-family=\"system-ui, sans-serif\" text-anchor=\"middle\">20.05</text><text x=\"270\" y=\"40\" fill=\"#20364a\" font-size=\"17\" font-family=\"system-ui, sans-serif\" text-anchor=\"middle\">±0.05 mm</text></svg>",
         "id": "VIS-drawings-03-tolerance",
         "labels": {
           "19.95": {

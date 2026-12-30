@@ -1,4 +1,2 @@
 export function educationalStatus(l){return l.studySections.length?'developed-theory':l.body.en&&l.body.ro?'reference-summary':'material-unavailable';}
 export function statusLabel(l,lang){const labels={'developed-theory':['Developed theory — not a completion record','Teorie dezvoltată — nu reprezintă finalizare'],'reference-summary':['Reference summary — full theory pending.','Rezumat de referință — teoria completă în așteptare.'],'material-unavailable':['Material unavailable','Material indisponibil']};return labels[educationalStatus(l)][lang==='ro'?1:0];}
-// Separate document for synthetic review printing; no parent DOM copied.
-export function printIsolatedReview(parent,make){const frame=parent.ownerDocument.createElement('iframe');frame.dataset.syntheticPrintFrame='true';frame.title='Synthetic review print';try{parent.append(frame);const doc=frame.contentDocument;doc.body.replaceChildren(make(doc));frame.contentWindow.print();}finally{frame.remove();}}

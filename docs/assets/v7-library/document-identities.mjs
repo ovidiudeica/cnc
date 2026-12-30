@@ -315,6 +315,24 @@ const rows=[
 ];
 const byURL=new Map(rows.map(x=>[x.url,x]));
 const byId=new Map(rows.flatMap(x=>[[x.id,x],[x.legacyId,x]]));
-export function documentIdentity(url){const r=byURL.get(url);if(!r)throw Error('Unregistered documentation source');return structuredClone(r);}
+// SPL01: literal per-record aliases only; historical evidence, not redirect clearance.
+const urlAliases=new Map([
+  ['https://haascnc.com/ro/service/online-operator-s-manuals/mill-operator-s-manual/mill---m-codes.html','DOC-haas-mill-m-codes-ro']
+]);
+export function resolveDocumentReference(raw,expectedId=null){
+  if(typeof raw!=='string')return null;
+  const r=byURL.get(raw)??byId.get(urlAliases.get(raw));
+  if(!r||(expectedId!==null&&r.id!==expectedId))return null;
+  try{const u=new URL(raw);if(u.protocol!=='https:'||u.username||u.password||u.port)return null;}catch{return null;}
+  return {href:raw,identity:structuredClone(r)};
+}
+export function documentIdentity(url){const resolved=resolveDocumentReference(url);if(!resolved)throw Error('Unregistered documentation source');return resolved.identity;}
+// Alternate display also requires an actual registry approval and applicable review evidence.
+// All current alternate entries are null; the documented alias is not alternate approval.
+export function documentAlternateURL(id,raw){
+  const r=byId.get(id);
+  if(!r||r.id!==id||typeof raw!=='string'||r.review.alternate!==raw||r.review.availability!=='alternate-retrieved'||raw===r.url)return null;
+  return resolveDocumentReference(raw,id)?.href??null;
+}
 export function documentAnchor(id){return byId.get(id)?.id??null;}
 export function documentRegistry(){return structuredClone(rows);}

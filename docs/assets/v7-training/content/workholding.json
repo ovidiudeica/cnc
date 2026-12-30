@@ -11,8 +11,8 @@
   },
   "workholding-02": {
     "body": {
-      "en": "The conceptual 3-2-1 locating principle uses three primary, two secondary and one tertiary locating contacts to constrain a rigid part. Clamping maintains contact; actual fixtures require force and stability analysis. Check: distinguish locating from clamping.",
-      "ro": "Principiul conceptual 3-2-1 utilizează trei contacte primare, două secundare și unul terțiar pentru constrângerea unei piese rigide. Strângerea menține contactul; dispozitivele reale necesită analiza forțelor și stabilității. Verificare: diferențiază poziționarea de strângere."
+      "en": "The conceptual 3-2-1 locating principle uses three primary, two secondary and one tertiary locating contacts to constrain a rigid part. Clamping maintains contact; actual fixtures require force and stability analysis. Locating establishes the position of the part relative to the fixture; clamping maintains contact and restraint during the intended operation.",
+      "ro": "Principiul conceptual 3-2-1 utilizează trei contacte primare, două secundare și unul terțiar pentru constrângerea unei piese rigide. Strângerea menține contactul; dispozitivele reale necesită analiza forțelor și stabilității. Poziționarea stabilește poziția piesei față de dispozitiv; strângerea menține contactul și imobilizarea în timpul operației prevăzute."
     },
     "objectives": [],
     "studySections": [],
@@ -27,34 +27,34 @@
           "en": "Separate views of three mutually perpendicular datum planes: three non-collinear primary contacts, two separated secondary contacts and one tertiary contact. Locators require appropriate restraint; not a fixture design.",
           "ro": "Vederi separate ale celor trei plane de referință reciproc perpendiculare: trei contacte primare necoliniare, două contacte secundare separate și un contact terțiar. Poziționarea necesită fixare adecvată; nu este proiect de dispozitiv."
         },
-        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 650 300\"><rect width=\"650\" height=\"300\" rx=\"12\" fill=\"#f8fafc\"/><g stroke=\"#334155\" stroke-width=\"2\" fill=\"#e2e8f0\"><rect x=\"25\" y=\"65\" width=\"185\" height=\"155\"/><rect x=\"235\" y=\"65\" width=\"185\" height=\"155\"/><rect x=\"445\" y=\"65\" width=\"180\" height=\"155\"/></g><g fill=\"#2563eb\"><circle cx=\"60\" cy=\"95\" r=\"9\"/><circle cx=\"175\" cy=\"95\" r=\"9\"/><circle cx=\"110\" cy=\"190\" r=\"9\"/></g><g fill=\"#16a34a\"><circle cx=\"270\" cy=\"145\" r=\"9\"/><circle cx=\"385\" cy=\"145\" r=\"9\"/></g><circle cx=\"535\" cy=\"145\" r=\"9\" fill=\"#dc2626\"/><g font-family=\"Arial\" font-size=\"15\" text-anchor=\"middle\" fill=\"#0f172a\"><text x=\"117\" y=\"40\">XY — primary / primar</text><text x=\"327\" y=\"40\">XZ — secondary / secundar</text><text x=\"535\" y=\"40\">YZ — tertiary / terțiar</text><text x=\"117\" y=\"250\">3 non-collinear points</text><text x=\"327\" y=\"250\">2 separated points</text><text x=\"535\" y=\"250\">1 point</text><text x=\"325\" y=\"280\">Three perpendicular datum planes / Trei plane de referință perpendiculare</text></g></svg>",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 540 340\"><rect x=\"0\" y=\"0\" width=\"540\" height=\"340\" fill=\"#f8fafc\" stroke=\"none\" stroke-width=\"2\" rx=\"3\" /><text x=\"92\" y=\"36\" fill=\"#20364a\" font-size=\"15\" font-family=\"system-ui, sans-serif\" text-anchor=\"middle\">XY — primary</text><rect x=\"17\" y=\"58\" width=\"150\" height=\"145\" fill=\"#e6eff5\" stroke=\"#20364a\" stroke-width=\"2\" rx=\"3\" /><circle cx=\"47\" cy=\"103\" r=\"7\" fill=\"#087b70\" /><circle cx=\"127\" cy=\"103\" r=\"7\" fill=\"#087b70\" /><circle cx=\"82\" cy=\"171\" r=\"7\" fill=\"#087b70\" /><text x=\"92\" y=\"228\" fill=\"#20364a\" font-size=\"13\" font-family=\"system-ui, sans-serif\" text-anchor=\"middle\">3 non-collinear points</text><text x=\"267\" y=\"36\" fill=\"#20364a\" font-size=\"15\" font-family=\"system-ui, sans-serif\" text-anchor=\"middle\">XZ — secondary</text><rect x=\"192\" y=\"58\" width=\"150\" height=\"145\" fill=\"#e6eff5\" stroke=\"#20364a\" stroke-width=\"2\" rx=\"3\" /><circle cx=\"222\" cy=\"135\" r=\"7\" fill=\"#087b70\" /><circle cx=\"302\" cy=\"135\" r=\"7\" fill=\"#087b70\" /><text x=\"267\" y=\"228\" fill=\"#20364a\" font-size=\"13\" font-family=\"system-ui, sans-serif\" text-anchor=\"middle\">2 separated points</text><text x=\"442\" y=\"36\" fill=\"#20364a\" font-size=\"15\" font-family=\"system-ui, sans-serif\" text-anchor=\"middle\">YZ — tertiary</text><rect x=\"367\" y=\"58\" width=\"150\" height=\"145\" fill=\"#e6eff5\" stroke=\"#20364a\" stroke-width=\"2\" rx=\"3\" /><circle cx=\"437\" cy=\"135\" r=\"7\" fill=\"#087b70\" /><text x=\"442\" y=\"228\" fill=\"#20364a\" font-size=\"13\" font-family=\"system-ui, sans-serif\" text-anchor=\"middle\">1 point</text><text x=\"270\" y=\"290\" fill=\"#20364a\" font-size=\"17\" font-family=\"system-ui, sans-serif\" text-anchor=\"middle\">Three perpendicular datum planes</text></svg>",
         "id": "VIS-workholding-02-location",
         "labels": {
-          "XY — primary / primar": {
+          "XY — primary": {
             "en": "XY — primary",
             "ro": "XY — primar"
-          },
-          "XZ — secondary / secundar": {
-            "en": "XZ — secondary",
-            "ro": "XZ — secundar"
-          },
-          "YZ — tertiary / terțiar": {
-            "en": "YZ — tertiary",
-            "ro": "YZ — terțiar"
           },
           "3 non-collinear points": {
             "en": "3 non-collinear points",
             "ro": "3 puncte necoliniare"
           },
+          "XZ — secondary": {
+            "en": "XZ — secondary",
+            "ro": "XZ — secundar"
+          },
           "2 separated points": {
             "en": "2 separated points",
             "ro": "2 puncte separate"
+          },
+          "YZ — tertiary": {
+            "en": "YZ — tertiary",
+            "ro": "YZ — terțiar"
           },
           "1 point": {
             "en": "1 point",
             "ro": "1 punct"
           },
-          "Three perpendicular datum planes / Trei plane de referință perpendiculare": {
+          "Three perpendicular datum planes": {
             "en": "Three perpendicular datum planes",
             "ro": "Trei plane de referință perpendiculare"
           }
@@ -64,8 +64,8 @@
   },
   "workholding-03": {
     "body": {
-      "en": "Vices, chucks, collets and dedicated fixtures serve different geometries and processes. Excessive or uneven clamping may deform a part; insufficient restraint can permit movement. Actual selection requires supervised assessment. Check: why might a thin-walled part be sensitive to clamping?",
-      "ro": "Menghinele, mandrinele, bucșele elastice și dispozitivele dedicate servesc geometrii și procese diferite. Strângerea excesivă sau neuniformă poate deforma piesa; imobilizarea insuficientă permite deplasarea. Selecția reală necesită evaluare supravegheată. Verificare: de ce o piesă cu pereți subțiri poate fi sensibilă la strângere?"
+      "en": "Vices, chucks, collets and dedicated fixtures serve different geometries and processes. Excessive or uneven clamping may deform a part; insufficient restraint can permit movement. Actual selection requires supervised assessment. Thin walls can have low stiffness and may deform under clamping forces, changing geometry during or after release. Actual restraint requires supervised assessment.",
+      "ro": "Menghinele, mandrinele, bucșele elastice și dispozitivele dedicate servesc geometrii și procese diferite. Strângerea excesivă sau neuniformă poate deforma piesa; imobilizarea insuficientă permite deplasarea. Selecția reală necesită evaluare supravegheată. Pereții subțiri pot avea rigiditate redusă și se pot deforma sub forțele de strângere, modificând geometria în timpul sau după eliberare. Imobilizarea reală necesită evaluare supravegheată."
     },
     "objectives": [],
     "studySections": [],

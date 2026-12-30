@@ -11,8 +11,8 @@
   },
   "parameters-02": {
     "body": {
-      "en": "Theoretical example: D = 20 mm and Vc = 100 m/min give n = 1000×100/(π×20) ≈ 1592 rpm. Milling feed Vf = fz×z×n, where fz is mm/tooth and z is effective tooth count. With hypothetical fz = 0.05 and z = 4, Vf ≈ 318 mm/min. These are arithmetic examples, not recommended settings. Check: what happens to n when D doubles at constant Vc?",
-      "ro": "Exemplu teoretic: D = 20 mm și Vc = 100 m/min dau n = 1000×100/(π×20) ≈ 1592 rot/min. Avansul la frezare Vf = fz×z×n, unde fz este mm/dinte și z numărul efectiv de dinți. Pentru valorile ipotetice fz = 0,05 și z = 4, Vf ≈ 318 mm/min. Sunt exemple aritmetice, nu reglaje recomandate. Verificare: ce se întâmplă cu n când D se dublează la Vc constant?"
+      "en": "Theoretical example: D = 20 mm and Vc = 100 m/min give n = 1000×100/(π×20) ≈ 1592 rpm. Milling feed Vf = fz×z×n, where fz is mm/tooth and z is effective tooth count. With hypothetical fz = 0.05 and z = 4, Vf ≈ 318 mm/min. These are arithmetic examples, not recommended settings. At constant Vc, doubling D halves the theoretical spindle speed n: for the same example, D = 40 mm gives n ≈ 796 rpm, not a recommended machine setting.",
+      "ro": "Exemplu teoretic: D = 20 mm și Vc = 100 m/min dau n = 1000×100/(π×20) ≈ 1592 rot/min. Avansul la frezare Vf = fz×z×n, unde fz este mm/dinte și z numărul efectiv de dinți. Pentru valorile ipotetice fz = 0,05 și z = 4, Vf ≈ 318 mm/min. Sunt exemple aritmetice, nu reglaje recomandate. La Vc constant, dublarea lui D înjumătățește turația teoretică n: în același exemplu, D = 40 mm dă n ≈ 796 rot/min, nu un reglaj recomandat."
     },
     "objectives": [],
     "studySections": [],
@@ -21,8 +21,8 @@
   },
   "parameters-03": {
     "body": {
-      "en": "Axial depth ap and radial width ae describe engagement in milling. Tool limits, machine capability, workholding, material and stability constrain usable cutting data. Turning feed is often expressed in mm/revolution. Check: distinguish mm/tooth, mm/revolution and mm/min.",
-      "ro": "Adâncimea axială ap și lățimea radială ae descriu angajarea la frezare. Limitele sculei, capacitatea mașinii, fixarea, materialul și stabilitatea constrâng datele utilizabile. Avansul la strunjire este adesea exprimat în mm/rotație. Verificare: diferențiază mm/dinte, mm/rotație și mm/min."
+      "en": "Axial depth ap and radial width ae describe engagement in milling. Tool limits, machine capability, workholding, material and stability constrain usable cutting data. Turning feed is often expressed in mm/revolution. mm/tooth expresses feed per tooth, mm/revolution expresses feed per revolution, and mm/min expresses linear feed velocity. They are different quantities linked by tooth count and spindle speed where applicable.",
+      "ro": "Adâncimea axială ap și lățimea radială ae descriu angajarea la frezare. Limitele sculei, capacitatea mașinii, fixarea, materialul și stabilitatea constrâng datele utilizabile. Avansul la strunjire este adesea exprimat în mm/rotație. mm/dinte exprimă avansul pe dinte, mm/rotație exprimă avansul pe rotație, iar mm/min exprimă viteza liniară de avans. Sunt mărimi diferite, legate prin numărul de dinți și turație unde este cazul."
     },
     "objectives": [],
     "studySections": [],

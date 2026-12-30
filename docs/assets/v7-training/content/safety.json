@@ -11,8 +11,8 @@
   },
   "safety-02": {
     "body": {
-      "en": "Typical hazards include entanglement, ejected parts, sharp chips, crushing, noise and metalworking fluid exposure. Guards and interlocks reduce exposure; PPE supplements rather than replaces engineering controls. Gloves can create entanglement hazards near rotating machinery. Follow site risk assessments and training. Check: distinguish a guard from PPE.",
-      "ro": "Pericolele tipice includ antrenarea, proiectarea pieselor, așchiile ascuțite, strivirea, zgomotul și expunerea la fluide de prelucrare. Apărătorile și interblocările reduc expunerea; EIP completează, nu înlocuiește protecțiile tehnice. Mănușile pot crea pericol de antrenare lângă elemente rotative. Respectă evaluările de risc și instruirea locală. Verificare: diferențiază o apărătoare de EIP."
+      "en": "Typical hazards include entanglement, ejected parts, sharp chips, crushing, noise and metalworking fluid exposure. Guards and interlocks reduce exposure; PPE supplements rather than replaces engineering controls. Gloves can create entanglement hazards near rotating machinery. Follow site risk assessments and training. A guard is an engineering measure that separates people from hazards; PPE is equipment worn by a person to reduce exposure. PPE does not replace guarding.",
+      "ro": "Pericolele tipice includ antrenarea, proiectarea pieselor, așchiile ascuțite, strivirea, zgomotul și expunerea la fluide de prelucrare. Apărătorile și interblocările reduc expunerea; EIP completează, nu înlocuiește protecțiile tehnice. Mănușile pot crea pericol de antrenare lângă elemente rotative. Respectă evaluările de risc și instruirea locală. O apărătoare este o măsură tehnică ce separă persoanele de pericole; EIP este echipamentul purtat de persoană pentru reducerea expunerii. EIP nu înlocuiește apărătorile."
     },
     "objectives": [],
     "studySections": [],
@@ -21,8 +21,8 @@
   },
   "safety-03": {
     "body": {
-      "en": "An emergency stop is not a substitute for energy isolation. Maintenance, clearing jams and access to hazardous areas require authorised procedures addressing electrical, pneumatic, hydraulic and stored energy. Do not attempt interventions without training. Check: why is a stopped spindle not proof of isolation?",
-      "ro": "Oprirea de urgență nu înlocuiește izolarea energiei. Mentenanța, deblocarea și accesul în zone periculoase necesită proceduri autorizate pentru energia electrică, pneumatică, hidraulică și acumulată. Nu interveni fără instruire. Verificare: de ce un arbore oprit nu dovedește izolarea?"
+      "en": "An emergency stop is not a substitute for energy isolation. Maintenance, clearing jams and access to hazardous areas require authorised procedures addressing electrical, pneumatic, hydraulic and stored energy. Do not attempt interventions without training. A stopped spindle may remain connected to energy sources or retain stored energy and may restart; absence of visible motion is not proof of isolation under authorised procedures.",
+      "ro": "Oprirea de urgență nu înlocuiește izolarea energiei. Mentenanța, deblocarea și accesul în zone periculoase necesită proceduri autorizate pentru energia electrică, pneumatică, hidraulică și acumulată. Nu interveni fără instruire. Un arbore oprit poate rămâne conectat la surse de energie sau poate păstra energie acumulată și poate reporni; lipsa mișcării vizibile nu dovedește izolarea conform procedurilor autorizate."
     },
     "objectives": [],
     "studySections": [],

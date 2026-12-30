@@ -11,8 +11,8 @@
   },
   "materials-02": {
     "body": {
-      "en": "Steels, stainless steels, cast irons, aluminium alloys and titanium alloys differ in strength, thermal behaviour and machinability. Grade and heat treatment matter more than a broad family label. Check: why should cutting data be selected for the actual grade?",
-      "ro": "Oțelurile, oțelurile inoxidabile, fontele, aliajele de aluminiu și titan diferă prin rezistență, comportament termic și prelucrabilitate. Marca și tratamentul termic contează mai mult decât familia generală. Verificare: de ce datele de așchiere trebuie selectate pentru marca reală?"
+      "en": "Steels, stainless steels, cast irons, aluminium alloys and titanium alloys differ in strength, thermal behaviour and machinability. Grade and heat treatment matter more than a broad family label. The actual grade and condition influence machinability and tool behaviour, so cutting data for a broad material family cannot automatically be transferred to every grade.",
+      "ro": "Oțelurile, oțelurile inoxidabile, fontele, aliajele de aluminiu și titan diferă prin rezistență, comportament termic și prelucrabilitate. Marca și tratamentul termic contează mai mult decât familia generală. Marca și starea reală a materialului influențează prelucrabilitatea și comportamentul sculei, astfel încât datele de așchiere pentru o familie generală nu pot fi transferate automat fiecărei mărci."
     },
     "objectives": [],
     "studySections": [],
@@ -21,8 +21,8 @@
   },
   "materials-03": {
     "body": {
-      "en": "Hardness describes resistance to indentation under a specified test. Toughness concerns energy absorption before fracture. Machinability includes tool life, chip control, cutting forces and surface quality. Check: why are hardness and toughness not synonyms?",
-      "ro": "Duritatea descrie rezistența la indentare în condițiile unui test specificat. Tenacitatea privește absorbția energiei înainte de rupere. Prelucrabilitatea include durata de viață a sculei, controlul așchiilor, forțele și calitatea suprafeței. Verificare: de ce duritatea și tenacitatea nu sunt sinonime?"
+      "en": "Hardness describes resistance to indentation under a specified test. Toughness concerns energy absorption before fracture. Machinability includes tool life, chip control, cutting forces and surface quality. Hardness concerns resistance to indentation; toughness concerns energy absorbed before fracture. High hardness alone does not establish high toughness.",
+      "ro": "Duritatea descrie rezistența la indentare în condițiile unui test specificat. Tenacitatea privește absorbția energiei înainte de rupere. Prelucrabilitatea include durata de viață a sculei, controlul așchiilor, forțele și calitatea suprafeței. Duritatea privește rezistența la indentare; tenacitatea privește energia absorbită înainte de rupere. Duritatea ridicată singură nu dovedește tenacitate ridicată."
     },
     "objectives": [],
     "studySections": [],

@@ -11,8 +11,8 @@
   },
   "quality-02": {
     "body": {
-      "en": "Inspection records should identify the part, drawing revision, characteristic, instrument, result and applicable acceptance rule. Traceability links records to relevant batches and process history. Check: why is drawing revision important?",
-      "ro": "Înregistrările de inspecție trebuie să identifice piesa, revizia desenului, caracteristica, instrumentul, rezultatul și regula de acceptare. Trasabilitatea leagă înregistrările de loturi și istoricul procesului. Verificare: de ce este importantă revizia desenului?"
+      "en": "Inspection records should identify the part, drawing revision, characteristic, instrument, result and applicable acceptance rule. Traceability links records to relevant batches and process history. The drawing revision identifies which requirements apply to the inspection; using an obsolete revision can lead to evaluation against superseded dimensions or tolerances.",
+      "ro": "Înregistrările de inspecție trebuie să identifice piesa, revizia desenului, caracteristica, instrumentul, rezultatul și regula de acceptare. Trasabilitatea leagă înregistrările de loturi și istoricul procesului. Revizia desenului identifică cerințele aplicabile inspecției; utilizarea unei revizii depășite poate conduce la evaluarea față de cote sau toleranțe înlocuite."
     },
     "objectives": [],
     "studySections": [],
@@ -21,8 +21,8 @@
   },
   "quality-03": {
     "body": {
-      "en": "A nonconformity is failure to meet a requirement. Segregation and disposition follow authorised procedures. Process variation may arise from tool wear, thermal effects, material or measurement. Check: distinguish correcting a defective part from eliminating its root cause.",
-      "ro": "Neconformitatea reprezintă neîndeplinirea unei cerințe. Separarea și decizia asupra produsului urmează proceduri autorizate. Variația poate proveni din uzura sculei, efecte termice, material sau măsurare. Verificare: diferențiază corectarea unei piese defecte de eliminarea cauzei fundamentale."
+      "en": "A nonconformity is failure to meet a requirement. Segregation and disposition follow authorised procedures. Process variation may arise from tool wear, thermal effects, material or measurement. Correction addresses the detected nonconformity of a part; corrective action addresses the cause to prevent recurrence and requires evaluation of effectiveness.",
+      "ro": "Neconformitatea reprezintă neîndeplinirea unei cerințe. Separarea și decizia asupra produsului urmează proceduri autorizate. Variația poate proveni din uzura sculei, efecte termice, material sau măsurare. Corecția tratează neconformitatea detectată a unei piese; acțiunea corectivă tratează cauza pentru prevenirea reapariției și necesită evaluarea eficacității."
     },
     "objectives": [],
     "studySections": [],
@@ -91,8 +91,8 @@
   },
   "quality-10": {
     "body": {
-      "en": "Draft a hypothetical report for a 20 ± 0.05 mm feature with a reading of 20.02 mm. Include revision, instrument, uncertainty and decision rule; do not claim actual inspection.",
-      "ro": "Redactează un raport ipotetic pentru o cotă de 20 ± 0,05 mm cu indicația 20,02 mm. Include revizia, instrumentul, incertitudinea și regula de decizie; nu pretinde inspecție reală."
+      "en": "Hypothetical inspection report example (no actual inspection): drawing revision — not supplied; instrument — illustrative external micrometer if the feature is an external size, actual selection not established; specification — 20 ± 0.05 mm, limits 19.95–20.05 mm; illustrative reading — 20.02 mm; measurement uncertainty — not supplied; decision rule — not supplied. The reading is within the numerical limits, but conformity cannot be determined without the applicable rule and adequate measurement information. Disposition: undetermined, not a release decision.",
+      "ro": "Exemplu de raport de inspecție ipotetic (fără inspecție reală): revizia desenului — nespecificată; instrument — micrometru de exterior cu rol ilustrativ dacă elementul este o dimensiune exterioară, selecția reală nestabilită; specificație — 20 ± 0,05 mm, limite 19,95–20,05 mm; indicație ilustrativă — 20,02 mm; incertitudine de măsurare — nespecificată; regulă de decizie — nespecificată. Indicația este între limitele numerice, dar conformitatea nu poate fi determinată fără regula aplicabilă și informații de măsurare adecvate. Dispoziție: nedeterminată, nu decizie de eliberare."
     },
     "objectives": [],
     "studySections": [],

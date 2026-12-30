@@ -12,8 +12,7 @@
   "intro-02": {
     "id": "intro-02",
     "interactiveTools": [
-      "tolerance-calculator",
-      "workflow-sequence"
+      "tolerance-calculator"
     ],
     "simulations": [
       "workflow-explorer"
@@ -21,7 +20,9 @@
   },
   "intro-03": {
     "id": "intro-03",
-    "interactiveTools": [],
+    "interactiveTools": [
+      "radial-formula-explorer"
+    ],
     "simulations": [
       "linear-axes",
       "rotary-axes",

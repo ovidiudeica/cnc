@@ -11,8 +11,8 @@
   },
   "operations-02": {
     "body": {
-      "en": "Face milling generates broad surfaces; peripheral milling uses the cutter periphery; slotting and pocketing remove material within defined regions. Roughing prioritises material removal while finishing targets final geometry and surface requirements. Check: distinguish a slot from a pocket.",
-      "ro": "Frezarea frontală generează suprafețe largi; frezarea periferică utilizează periferia sculei; canelarea și frezarea buzunarelor îndepărtează material din regiuni definite. Degroșarea prioritizează îndepărtarea materialului, finisarea geometria finală și suprafața. Verificare: diferențiază un canal de un buzunar."
+      "en": "Face milling generates broad surfaces; peripheral milling uses the cutter periphery; slotting and pocketing remove material within defined regions. Roughing prioritises material removal while finishing targets final geometry and surface requirements. A slot is an elongated recess; a pocket is a recessed region that generally occupies an area rather than a narrow channel. Feature geometry determines the appropriate operation.",
+      "ro": "Frezarea frontală generează suprafețe largi; frezarea periferică utilizează periferia sculei; canelarea și frezarea buzunarelor îndepărtează material din regiuni definite. Degroșarea prioritizează îndepărtarea materialului, finisarea geometria finală și suprafața. Un canal este o adâncitură alungită; un buzunar este o regiune adâncită care ocupă, în general, o suprafață mai degrabă decât un canal îngust. Geometria elementului determină operația adecvată."
     },
     "objectives": [],
     "studySections": [],
@@ -21,8 +21,8 @@
   },
   "operations-03": {
     "body": {
-      "en": "Facing generates an end surface; longitudinal turning changes external diameter; boring enlarges an existing internal hole. Grooving and threading create specific features. Check: distinguish drilling from boring.",
-      "ro": "Planarea frontală generează o suprafață de capăt; strunjirea longitudinală modifică diametrul exterior; alezarea cu cuțit mărește o gaură existentă. Canelarea și filetarea generează elemente specifice. Verificare: diferențiază găurirea de alezarea cu cuțit."
+      "en": "Facing generates an end surface; longitudinal turning changes external diameter; boring enlarges an existing internal hole. Grooving and threading create specific features. Drilling typically creates a hole with a drill; boring enlarges or refines an existing hole using a boring tool.",
+      "ro": "Planarea frontală generează o suprafață de capăt; strunjirea longitudinală modifică diametrul exterior; alezarea cu cuțit mărește o gaură existentă. Canelarea și filetarea generează elemente specifice. Găurirea creează, în mod tipic, o gaură cu burghiul; alezarea cu cuțit mărește sau finisează o gaură existentă cu o sculă de alezat."
     },
     "objectives": [],
     "studySections": [],
@@ -91,8 +91,8 @@
   },
   "operations-10": {
     "body": {
-      "en": "Classify a flat face, cylindrical outside surface and internal hole by likely operation families. Multiple routes may be valid depending on drawing and equipment.",
-      "ro": "Clasifică o față plană, o suprafață cilindrică exterioară și o gaură după familiile probabile de operații. Mai multe trasee pot fi valide în funcție de desen și echipament."
+      "en": "Hypothetical process classification: a flat face may be produced by face milling or facing; a cylindrical outside surface may be produced by external turning; an internal hole may involve drilling or boring an existing hole. Multiple routes may be valid depending on drawing and equipment. This is an illustrative classification, not an approved production route.",
+      "ro": "Clasificare ipotetică a operațiilor: o față plană poate fi obținută prin frezare frontală sau planare frontală; o suprafață cilindrică exterioară poate fi obținută prin strunjire exterioară; o gaură poate implica găurire sau alezarea cu cuțit a unei găuri existente. Mai multe trasee pot fi valide în funcție de desen și echipament. Clasificarea este ilustrativă, nu un traseu de producție aprobat."
     },
     "objectives": [],
     "studySections": [],

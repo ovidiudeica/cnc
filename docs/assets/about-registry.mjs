@@ -1,30 +1,10 @@
+// MEP public destinations; historical identifiers resolve to safe compatibility routes.
 export const aboutCards=Object.freeze([
-['dashboard','Learning Dashboard','Tablou de bord'],
-['progress','My Progress','Progresul meu'],
-['roadmap','Training Roadmap','Parcurs de formare'],
-['assessments','My Assessments','Evaluările mele'],
-['exercises','My Exercises','Exercițiile mele'],
-['journal','Learning Journal','Jurnal de învățare'],
-['revision','My Revision','Recapitulările mele'],
-['retention','Knowledge Retention','Retenția cunoștințelor'],
-['skills','Skills Matrix','Matricea competențelor'],
-['courses','CNC Courses','Cursuri CNC'],
-['certificates','CNC Certificates','Certificate CNC'],
-['portfolio','CNC Portfolio','Portofoliu CNC']
-].map(([id,en,ro])=>Object.freeze({id,en,ro})));
-export function aboutHref(id,lang='en'){if(!aboutCards.some(c=>c.id===id)||!['en','ro'].includes(lang))throw Error('Invalid About Me destination');return '?view=about&lang='+lang+'&record='+id;}
+ ['background','Professional Background','Experiență profesională',0],['journey','Personal Learning Journey','Parcurs personal de formare',1],['skills','Skills & Learning Outcomes','Competențe și rezultate ale învățării',7],['portfolio','Technical Case Studies','Studii de caz tehnice',4],['courses','Courses & Certificates','Cursuri și certificate',7],['contact','Professional Contact','Contact profesional',0]
+].map(([id,en,ro,family])=>Object.freeze({id,en,ro,family})));
+export const aboutSections=aboutCards;
+const aliases=Object.freeze({dashboard:'journey',progress:'journey',roadmap:'journey',certificates:'courses',assessments:'retired',exercises:'retired',revision:'retired',retention:'retired',journal:'retired'});
+export function normalizeAbout(record){return aboutCards.some(c=>c.id===record)||record==='retired'?record:Object.hasOwn(aliases,record)?aliases[record]:null;}
+export function aboutHref(record,lang='en'){const id=normalizeAbout(record);if(!id||!['en','ro'].includes(lang))throw Error('Invalid destination');return '?'+new URLSearchParams({view:'about',lang,record:id});}
 export function aboutDestination(id){return aboutCards.find(c=>c.id===id)??null;}
-
-// ADR-V7-001: six primary destinations; retain the twelve historical IDs
-// for existing deep links, private views and route allowlists.
-export const aboutSections=Object.freeze([
- ['dashboard','Learning Progress & Roadmap','Progres și parcurs de formare',1,['dashboard','progress','roadmap']],
- ['assessments','Assessments & Exercises','Evaluări și exerciții',2,['assessments','exercises']],
- ['revision','Revision & Retention','Recapitulare și retenție',3,['revision','retention']],
- ['skills','Skills Matrix','Matricea competențelor',1,['skills']],
- ['courses','Courses & Certificates','Cursuri și certificate',7,['courses','certificates']],
- ['portfolio','CNC Portfolio','Portofoliu CNC',4,['portfolio']]
-].map(([id,en,ro,family,views])=>Object.freeze({id,en,ro,family,views:Object.freeze(views)})));
-export function aboutSectionFor(record){
- return aboutSections.find(s=>s.views.includes(record))??null;
-}
+export const aboutSectionFor=aboutDestination;
