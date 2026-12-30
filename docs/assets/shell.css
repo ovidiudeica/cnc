@@ -365,3 +365,9 @@ main section[aria-labelledby=library-title]:has(>#library-grid.mep-library-grid)
 #global-search-dialog #search-results:empty{margin:0}
 @media(max-width:1023px){#global-search-dialog{top:24px;max-height:calc(100vh - 48px)}}
 @media(max-width:599px){#global-search-dialog{width:calc(100% - 32px);padding:16px}}
+
+#training-catalog.training-redesign .training-grid > .card > p.mep-muted {
+  grid-column: 1 / -1;
+  min-width: 0;
+  margin: 4px 0 0;
+}

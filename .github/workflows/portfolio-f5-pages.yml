@@ -39,7 +39,7 @@ jobs:
         id: package
         run: |
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          test "$(git rev-parse HEAD:docs)" = '84ecb4c4ab7452153bbf23bcee5e23758e2dffe6'
+          test "$(git rev-parse HEAD:docs)" = 'c7beab2129e6308824483c42cc0cd7f2ab4f7434'
           mkdir "$RUNNER_TEMP/f5-pages"
           python3 .github/f5/distribution.py package docs "$RUNNER_TEMP/f5-pages/artifact.tar"
           echo "tar_sha256=$(sha256sum "$RUNNER_TEMP/f5-pages/artifact.tar" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
