@@ -1,14 +1,13 @@
 name: Link QA — V7
 on:
   push:
-    branches: [main, v7-delivery-validation]
+    branches: [v7-delivery-validation]
   workflow_dispatch:
-  schedule:
-    - cron: '17 6 * * 1'
 permissions:
   contents: read
 jobs:
   verify:
+    if: github.ref == 'refs/heads/v7-delivery-validation'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:

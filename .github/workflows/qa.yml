@@ -1,9 +1,9 @@
 name: Learning platform QA — V7
 on:
   pull_request:
-    branches: [main, v7-delivery-validation]
+    branches: [v7-delivery-validation]
   push:
-    branches: [main, v7-delivery-validation]
+    branches: [v7-delivery-validation]
 permissions:
   contents: read
 jobs:

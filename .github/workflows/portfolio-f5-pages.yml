@@ -1,0 +1,117 @@
+name: Portfolio F5 — controlled static Pages
+on:
+  workflow_dispatch:
+    inputs:
+      expected_commit:
+        description: 'Separately approved main commit containing exact F5 docs and reviewed tooling'
+        required: true
+        type: string
+      publish:
+        description: 'Authorize actual Pages deployment (false = artifact only)'
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: portfolio-f5-pages
+  cancel-in-progress: false
+jobs:
+  package:
+    if: github.ref == 'refs/heads/main' && github.repository == 'ovidiudeica/cnc'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      tar_sha256: ${{ steps.package.outputs.tar_sha256 }}
+    steps:
+      - name: Check exact authorized commit
+        env:
+          EXPECTED: ${{ inputs.expected_commit }}
+        run: |
+          [[ "$EXPECTED" =~ ^[0-9a-f]{40}$ && "$EXPECTED" == "$GITHUB_SHA" ]]
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /docs/
+            /.github/f5/
+      - name: Create verified static artifact (no Jekyll)
+        id: package
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD:docs)" = '84ecb4c4ab7452153bbf23bcee5e23758e2dffe6'
+          mkdir "$RUNNER_TEMP/f5-pages"
+          python3 .github/f5/distribution.py package docs "$RUNNER_TEMP/f5-pages/artifact.tar"
+          echo "tar_sha256=$(sha256sum "$RUNNER_TEMP/f5-pages/artifact.tar" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: github-pages
+          path: ${{ runner.temp }}/f5-pages/artifact.tar
+          retention-days: 1
+          if-no-files-found: error
+          compression-level: 6
+  verify-artifact:
+    needs: package
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.github/f5/
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: github-pages
+          path: ${{ runner.temp }}/f5-verified
+      - name: Verify downloaded artifact before any deployment
+        env:
+          EXPECTED_TAR: ${{ needs.package.outputs.tar_sha256 }}
+        run: |
+          python3 - "$RUNNER_TEMP/f5-verified" <<'PY'
+          import pathlib,sys
+          p=pathlib.Path(sys.argv[1]); entries=list(p.iterdir())
+          if len(entries)!=1 or entries[0].name!='artifact.tar' or entries[0].is_symlink() or not entries[0].is_file(): raise SystemExit('Unexpected artifact wrapper')
+          PY
+          [[ "$EXPECTED_TAR" =~ ^[0-9a-f]{64}$ ]]
+          test "$(sha256sum "$RUNNER_TEMP/f5-verified/artifact.tar" | cut -d' ' -f1)" = "$EXPECTED_TAR"
+          python3 .github/f5/distribution.py verify-tar "$RUNNER_TEMP/f5-verified/artifact.tar"
+  deploy:
+    if: inputs.publish == true && github.ref == 'refs/heads/main' && github.repository == 'ovidiudeica/cnc'
+    needs: verify-artifact
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Recheck authorized main HEAD immediately before deployment
+        env:
+          EXPECTED: ${{ inputs.expected_commit }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [[ "$EXPECTED" =~ ^[0-9a-f]{40}$ && "$EXPECTED" == "$GITHUB_SHA" ]]
+          test "$(gh api repos/ovidiudeica/cnc/git/ref/heads/main --jq '.object.sha')" = "$EXPECTED"
+      - name: Deploy the verified artifact from this run
+        id: deployment
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4.0.5
+        with:
+          artifact_name: github-pages
+  live-parity:
+    needs: deploy
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /docs/
+            /.github/f5/
+      - run: python3 .github/f5/live-parity.py docs "$GITHUB_SHA"

@@ -1,0 +1,62 @@
+name: Portfolio F5 — distribution and reference contract
+on:
+  pull_request:
+    branches: [main]
+    paths: ['docs/**', '.github/f5/**', '.github/workflows/**']
+  push:
+    branches: [main]
+    paths: ['docs/**', '.github/f5/**', '.github/workflows/**']
+  workflow_dispatch:
+    inputs:
+      reference_metadata:
+        description: 'Separately authorized HEAD-only reference check'
+        type: boolean
+        default: false
+      live_parity:
+        description: 'Separately authorized check of the currently deployed F5'
+        type: boolean
+        default: false
+  schedule:
+    - cron: '17 6 * * 1'
+permissions:
+  contents: read
+jobs:
+  contract:
+    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /docs/
+            /.github/f5/
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '22.23.5'
+      - name: Validate exact source and static packaging without uploading
+        run: |
+          mkdir "$RUNNER_TEMP/f5-contract"
+          python3 .github/f5/distribution.py package docs "$RUNNER_TEMP/f5-contract/artifact.tar"
+      - run: node .github/f5/references.mjs docs
+      - name: Optional HEAD-only external reference metadata
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.reference_metadata == true
+        run: node .github/f5/references.mjs docs --metadata
+      - name: Preserve native and legal acceptance boundaries
+        run: echo 'This contract does not accept native QA, redirect availability, rights, historical obligations, conservation or rollback.'
+  live-parity:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.live_parity == true
+    needs: contract
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /docs/
+            /.github/f5/
+      - run: python3 .github/f5/live-parity.py docs "$GITHUB_SHA"

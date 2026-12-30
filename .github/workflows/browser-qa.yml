@@ -1,12 +1,13 @@
 name: Browser QA — V7 delivery
 on:
   push:
-    branches: [main, v7-delivery-validation]
+    branches: [v7-delivery-validation]
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   verify:
+    if: github.ref == 'refs/heads/v7-delivery-validation'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
