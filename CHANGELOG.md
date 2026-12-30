@@ -1,3 +1,8 @@
+# F5 — Repository transition and documentation reconciliation (2026-12-30)
+
+- F5 repository baseline `15dd6dbb3b537df738a7720d50d5c1409ee29d4c`; Docs Tree `84ecb4c4ab7452153bbf23bcee5e23758e2dffe6`; Candidate Tree `b5e1558ff8127491339c8b71a948d127cd60e307`. PR #10 merged; F5 contract runs 52787513422 and 52790101718 SUCCESS, cross-browser run 52790101694 SUCCESS. Controlled Pages run 52793116663 verified package/artifact without deployment; run 52795485969 deploy PASS, live-parity FAIL. No new release acceptance.
+- RCA-02 and RCA-03 CLOSED; five historical branches retained. Pages source changed manually to GitHub Actions, accepted under RCA-04-B01 CLOSED. PPV-R03 HOLD, P2-07 OPEN, Feature Freeze ACTIVE, PSR-05 SUSPENDED and all historical residual obligations remain in force.
+
 # V7 — MNT-09 documentary reconciliation
 
 - Record prior MNT-03 permanent closure 13/13, documentary CI 4/4 and Pages PASS, four artifacts and fourteen log archives with provenance limits. Clarify current and historical release identities. Documentation only; MNT-09 automated acceptance pending. No software or gate changes.

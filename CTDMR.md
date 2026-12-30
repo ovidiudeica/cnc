@@ -1,5 +1,9 @@
 # V7 — Consolidated Technical Debt & Maintenance Register (CTDMR)
 
+## F5 scope reconciliation — 2026-12-30
+
+F5 repository baseline `15dd6dbb3b537df738a7720d50d5c1409ee29d4c`; Docs Tree `84ecb4c4ab7452153bbf23bcee5e23758e2dffe6`; Candidate Tree `b5e1558ff8127491339c8b71a948d127cd60e307`. Current strategic direction is Personal Professional Learning Portfolio. RCA-03 OWNER APPROVED — CLOSED; five historical branches retained. PPV-R03 HOLD, P2-07 OPEN, Feature Freeze ACTIVE, PSR-05 SUSPENDED and all historical residual obligations remain in force. V7/MNT-03 acceptances below remain scoped to their original identities. No B/RN status, count, observation, gate or authorization is changed; no live parity acceptance is granted.
+
 ## MNT-03 disposition — 2026-12-28
 
 MNT-03 CLOSED for `667adffbe53997f7d9785af34438f2d71401cb37` only; [permanent evidence](MNT_03_PERMANENT_ACCEPTANCE.md). Haas reference publication accepted EN/RO; HTTP 403 remains advisory and full technical verification pending. SR08-OBS-01 remains OPEN for unresolved external availability; no historical B/RN status, counts or other observation changed. Feature Freeze, SIM-01–14 and all formal restrictions remain in force.

@@ -1,18 +1,22 @@
-# Maintenance — current V7 public educational release
+# Maintenance — Professional Learning Portfolio and Historical V7
 
-## Current MNT-03 payload (2026-12-28)
+## Current F5 maintenance boundary (2026-12-30)
 
-Current software publication `667adffbe53997f7d9785af34438f2d71401cb37`; Candidate Tree `b5e1558ff8127491339c8b71a948d127cd60e307`, Docs Tree `f2cfd4b7b3adc1536415d0da17594ca8f0cd3e58`. MNT-03 CLOSED; [permanent evidence](MNT_03_PERMANENT_ACCEPTANCE.md). The original scoped FA acceptance below remains historical and unchanged; no new authorization or gate lifting.
+F5 repository baseline `15dd6dbb3b537df738a7720d50d5c1409ee29d4c`; Docs Tree `84ecb4c4ab7452153bbf23bcee5e23758e2dffe6`; Candidate Tree `b5e1558ff8127491339c8b71a948d127cd60e307`. Pages source GitHub Actions confirmed by owner evidence under RCA-04-B01 CLOSED. F5 distribution contract and separately authorized controlled static Pages workflow govern F5; no live parity acceptance or new publication authorization. PPV-R03 HOLD, P2-07 OPEN, Feature Freeze ACTIVE, PSR-05 SUSPENDED and all historical residual obligations remain in force. Safety, privacy, authorization and escalation rules below remain applicable; V7-specific payloads and delivery procedures are historical.
 
-MNT-03 permanent evidence and documentation closure: 13/13 PASS; documentary CI 4/4 and automatic Pages PASS at `ca7d401776d624ec7197f69b21c245d4d6dfbe4b`. Four artifacts and fourteen log archives retained; see the permanent evidence manifest and its provenance limits. The current payload is the MNT-03 identity above; the original release identity below is historical only. Operational rules remain in force.
+## Historical MNT-03 payload (2026-12-28)
 
-## Current rules (2026-12-27; original release identity)
+Historical software publication `667adffbe53997f7d9785af34438f2d71401cb37`; Candidate Tree `b5e1558ff8127491339c8b71a948d127cd60e307`, Docs Tree `f2cfd4b7b3adc1536415d0da17594ca8f0cd3e58`. MNT-03 CLOSED; [permanent evidence](MNT_03_PERMANENT_ACCEPTANCE.md). The original scoped FA acceptance below remains historical and unchanged; no new authorization or gate lifting.
 
-The current release is identified by [V7 public release acceptance](V7_PUBLIC_RELEASE_ACCEPTANCE.md) and [CTDMR](CTDMR.md). GitHub Pages publishes `main/docs` at https://ovidiudeica.github.io/cnc/ with HTTPS enforced. The accepted release commit is `237af72696c54e56e1d292663704c5b68bdafda1`; Docs Tree `a58f19457dfb5f14551e29a52033b2c18a5111fe`. A documentation-only HEAD change does not change the approved payload.
+MNT-03 permanent evidence and documentation closure: 13/13 PASS; documentary CI 4/4 and automatic Pages PASS at `ca7d401776d624ec7197f69b21c245d4d6dfbe4b`. Four artifacts and fourteen log archives retained; see the permanent evidence manifest and its provenance limits. The MNT-03 payload and original release identity below are historical only. Operational rules remain in force.
+
+## Historical V7 rules (2026-12-27; original release identity)
+
+The historical V7 release is identified by [V7 public release acceptance](V7_PUBLIC_RELEASE_ACCEPTANCE.md) and [CTDMR](CTDMR.md). At that historical checkpoint GitHub Pages published `main/docs` at https://ovidiudeica.github.io/cnc/ with HTTPS enforced. The accepted release commit is `237af72696c54e56e1d292663704c5b68bdafda1`; Docs Tree `a58f19457dfb5f14551e29a52033b2c18a5111fe`. A documentation-only HEAD change does not change the approved payload.
 
 - Separate educational development from maintenance. Start each SR-09 work package with owner authorization, exact scope, risk classification and an allowlist; no automatic lifting of Feature Freeze, SIM-01–14, private-data or historical production gates. Escalate confirmed security, privacy, data-loss or safety defects as P0.
 - Preserve stable EN/RO curriculum IDs, public routes, explicit summary/developed-theory labels and the distinction between theory, simulation and practical competence. Independently review relevant CNC safety claims; never represent public references as validated machining instructions. No personal learning records or confidential material in public content.
-- Use the current four V7 delivery workflows as applicable, exact Git tree guards and targeted regression evidence. Verify deployment and payload identity for authorized software releases; do not repeat historical suites manually without need. Preserve noindex,nofollow unless separately approved. Record warnings and unresolved observations without silently weakening gates.
+- For historical V7 validation, use the four V7 delivery workflows as applicable, exact Git tree guards and targeted regression evidence. Verify deployment and payload identity for authorized software releases; do not repeat historical suites manually without need. Preserve noindex,nofollow unless separately approved. Record warnings and unresolved observations without silently weakening gates.
 - No private-data import/export/migration, browser-storage reset, automatic rollback, history rewrite, settings change or branch deletion under the scoped release approval. FA-03 covers only the corrected public checkpoint `1916bb774de4e5472e1a09e6f5971745bf7b0220` with local 133/133 recovery; actual live recovery requires separate authorization and verification. Keep private originals outside the repository; artifact links do not guarantee permanent retention.
 - Use one bounded commit with guarded non-force ref update for approved changes, verify exact diff and applicable automatic results, document outcome and keep historical evidence. DEC remains suspended; V7.1.07 OPEN, 12.10 OPEN, 12.11 NO-GO. Do not initiate maintenance implementation merely by recording this plan.
 

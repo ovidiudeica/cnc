@@ -2,11 +2,15 @@
 
 Independent UK professional development portfolio, progressing from logistics and STOLL CMS programming towards metal CNC machining.
 
-[Public bilingual learning platform](https://ovidiudeica.github.io/cnc/)
+[Public bilingual professional learning portfolio](https://ovidiudeica.github.io/cnc/)
 
-## V7 — Current public educational release (MNT-03 maintenance, 2026-12-28)
+## Current repository baseline — Personal Professional Learning Portfolio (F5)
 
-Current software publication `667adffbe53997f7d9785af34438f2d71401cb37`; Docs Tree `f2cfd4b7b3adc1536415d0da17594ca8f0cd3e58`. MNT-03 permanent closure 13/13 PASS; see [maintenance acceptance](MNT_03_PERMANENT_ACCEPTANCE.md). The following paragraph records the original scoped release identity and acceptance, not the current payload.
+F5 repository baseline `15dd6dbb3b537df738a7720d50d5c1409ee29d4c`; Docs Tree `84ecb4c4ab7452153bbf23bcee5e23758e2dffe6`; Candidate Tree `b5e1558ff8127491339c8b71a948d127cd60e307`. Home, About Me, CNC Training and Technical Library are the four principal sections. The curriculum is planned (4 stages, 24 modules, 192 lessons; 12 technical collections). The public projection `mep-local-empty-v1` contains no study records, outcomes, case studies, skills, credentials or references. No personal profile publication, practical competence or certification is claimed. PPV-R03 HOLD, P2-07 OPEN, Feature Freeze ACTIVE, PSR-05 SUSPENDED and all historical residual obligations remain in force. This repository identity is not a live parity acceptance.
+
+## V7 — Historical public educational release (MNT-03 maintenance, 2026-12-28)
+
+Historical software publication `667adffbe53997f7d9785af34438f2d71401cb37`; Docs Tree `f2cfd4b7b3adc1536415d0da17594ca8f0cd3e58`. MNT-03 permanent closure 13/13 PASS; see [maintenance acceptance](MNT_03_PERMANENT_ACCEPTANCE.md). The following paragraph records the original scoped release identity and acceptance, not the later MNT-03 payload or F5.
 
 The original scoped V7 educational release was published at commit `237af72696c54e56e1d292663704c5b68bdafda1`; Docs Tree `a58f19457dfb5f14551e29a52033b2c18a5111fe`. Pages deployment SUCCESS, CI 4/4 PASS, published payload 133/133 PASS. Owner FA-01–04 SCOPED ACCEPTED for this release only. The platform offers 4 stages, 24 modules and 192 lessons (3 developed theory lessons, 189 explicitly identified summaries), with English/Romanian content and 12 technical collections. No practical competence, certification, independent exhaustive CNC validation or private-data processing is authorized. All historical blockers and DEC suspension remain in force. See [release acceptance](V7_PUBLIC_RELEASE_ACCEPTANCE.md), [CTDMR](CTDMR.md) and [current maintenance rules](MAINTENANCE.md). Historic V6 sections below are retained as release history, not current operating instructions.
 
@@ -41,9 +45,9 @@ Historical V6 learning record (not a current V7 completion claim): 24 modules, 1
 
 ## Repository
 - [Public website](docs/)
-- [Current public release acceptance](V7_PUBLIC_RELEASE_ACCEPTANCE.md)
+- [Historical V7 public release acceptance](V7_PUBLIC_RELEASE_ACCEPTANCE.md)
 - [Consolidated maintenance register](CTDMR.md)
-- Historical V6 learning data path (`docs/data/portfolio.json`); not a current V7 entry point.
+- Historical V6 learning data path (`docs/data/portfolio.json`); not a current F5 entry point.
 - [Maintenance](MAINTENANCE.md)
 - [Adaptive learning standard](ADAPTIVE_LEARNING.md)
 - [Learning experience and release evidence](LEARNING_EXPERIENCE.md)
@@ -52,10 +56,12 @@ Historical V6 learning record (not a current V7 completion claim): 24 modules, 1
 - [Navigation UX and release evidence](NAVIGATION_UX.md)
 - [Reliability QA and release evidence](RELIABILITY_QA.md)
 - [Change history](CHANGELOG.md)
-- [Current V7 delivery workflows](.github/workflows/)
+- [Repository workflows (F5 and historical V7)](.github/workflows/)
 - Historical V6 automated checks (`tests/qa.mjs`, `tests/link-integrity.mjs`); not the current release contract.
 
-GitHub Pages publishes main/docs. Repository documentation is English; website content is English and Romanian. Use the current V7 delivery workflow contracts for any separately authorized release. Do not migrate, reset or process private records under this public-release approval. Publish only original, non-confidential learning evidence.
+Pages source is GitHub Actions (owner-confirmed RCA-04-B01). Repository documentation is English; website content is English and Romanian. Use the F5 distribution contract and separately authorized controlled static Pages workflow for F5 releases. Historical V7 delivery contracts are not current F5 publication instructions.
+
+Document classification: README, CTDMR, CHANGELOG and MAINTENANCE are operational documentation; ADAPTIVE_LEARNING, LEARNING_EXPERIENCE, NAVIGATION_UX, RELIABILITY_QA, SIMULATION_STANDARD and TECHNICAL_VALIDATION are historical technical standards/evidence; MNT_03_PERMANENT_ACCEPTANCE, V7_CONTENT_PRESERVATION_SIGNOFF, V7_PUBLIC_RELEASE_ACCEPTANCE and V7_VISUAL_QA_CLOSURE are preserved scoped acceptance records. Do not migrate, reset or process private records under this public-release approval. Publish only original, non-confidential learning evidence.
 
 
 ## v6.1.1 — Reliability Patch

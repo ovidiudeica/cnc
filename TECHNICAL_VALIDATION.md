@@ -1,10 +1,12 @@
 # Technical Validation Patch — v6.2.1
 
+This document records historical v6.2.1 technical validation, not current F5 validation or authorization. Source links below refer to the original pinned v6.2 baseline.
+
 ## Stage 01 — Audit record and delivery plan
 
 Date: 2026-12-20. Baseline: `c85e8c15e17cac95c1b49c4cd43b37ec69dd970d` (published v6.2). Development branch: `technical-validation-v621`.
 
-Scope: introduction lessons `intro-intro`, `intro-02`, `intro-03` in [portfolio.json](docs/data/portfolio.json), plus their rendered learning tools in [simulation.js](docs/simulation.js), [interactive.js](docs/interactive.js) and [adaptive.js](docs/adaptive.js). Audit inventory: 35 study sections, 26 revision-quiz questions, 52 review questions, 24 exercises, 10 simulations, three adaptive guides. This is AI-assisted documentary review, not independent human engineering certification, a machining test, a full standards conformity review or authorisation to operate machinery.
+Scope: introduction lessons `intro-intro`, `intro-02`, `intro-03` in [portfolio.json](https://github.com/ovidiudeica/cnc/blob/c85e8c15e17cac95c1b49c4cd43b37ec69dd970d/docs/data/portfolio.json), plus their rendered learning tools in [simulation.js](https://github.com/ovidiudeica/cnc/blob/c85e8c15e17cac95c1b49c4cd43b37ec69dd970d/docs/simulation.js), [interactive.js](https://github.com/ovidiudeica/cnc/blob/c85e8c15e17cac95c1b49c4cd43b37ec69dd970d/docs/interactive.js) and [adaptive.js](https://github.com/ovidiudeica/cnc/blob/c85e8c15e17cac95c1b49c4cd43b37ec69dd970d/docs/adaptive.js). Audit inventory: 35 study sections, 26 revision-quiz questions, 52 review questions, 24 exercises, 10 simulations, three adaptive guides. This is AI-assisted documentary review, not independent human engineering certification, a machining test, a full standards conformity review or authorisation to operate machinery.
 
 ### Baseline findings
 
