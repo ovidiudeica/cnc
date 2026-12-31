@@ -429,3 +429,17 @@ body{background-color:#f3f6fa}
  .home-hero .mep-eyebrow{letter-spacing:.045em}
 }
 @media print{.home-hero,.home-hero :is(.mep-muted,h1,.mep-eyebrow){color:black;background:white}.home-hero .mep-geometry{display:none}}
+#control-systems-reference>a{display:block;width:fit-content;margin-block:12px;overflow-wrap:anywhere}
+:is(#engineering-formulas,#engineering-drawings-reference,#metrology-reference){
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px
+}
+:is(#engineering-formulas,#engineering-drawings-reference,#metrology-reference)>:not(section){grid-column:1/-1;min-width:0}
+:is(#engineering-formulas,#engineering-drawings-reference,#metrology-reference)>section{
+ border:1px solid var(--cnc-control-border);border-radius:12px;background:var(--cnc-surface);
+ padding:clamp(14px,2vw,24px);min-width:0;overflow-wrap:anywhere
+}
+:is(#engineering-formulas,#engineering-drawings-reference,#metrology-reference)>section :is(input,output){width:100%;box-sizing:border-box}
+:is(#engineering-formulas,#engineering-drawings-reference,#metrology-reference)>section output{font-weight:700;border-left:3px solid var(--cnc-accent);padding-inline-start:12px}
+@media(max-width:760px){
+ :is(#engineering-formulas,#engineering-drawings-reference,#metrology-reference){grid-template-columns:minmax(0,1fr)}
+}

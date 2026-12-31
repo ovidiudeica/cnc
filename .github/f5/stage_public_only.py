@@ -3,7 +3,7 @@
 import argparse, hashlib, json, os, re, shutil, stat, tempfile
 from pathlib import Path
 
-MANIFEST_SHA = '8b2589eefaedcb0b9a5a89243eac4492de51e67e46594f536bec3c7b7f480e6e'
+MANIFEST_SHA = '56ac19095e799afdd45c03b2eed6d5cf829a05752eeaf88b7c177a5767ba9947'
 EXCLUSIONS_SHA = '52373316bd0acf44cd5df292cf0d6f0b0445d18d269beb7c76157fc35f6eaaa8'
 class BoundaryError(ValueError): pass
 

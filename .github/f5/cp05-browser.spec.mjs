@@ -2,6 +2,59 @@ import {test,expect} from '@playwright/test';
 import {readFileSync} from 'node:fs';
 import {createRequire} from 'node:module';
 const require=createRequire(import.meta.url);
+test('Portfolio evidence, inspection example and engineering feedback',async({page})=>{
+ for(const lang of ['en','ro']){
+  const ro=lang==='ro';
+  await page.setViewportSize({width:ro?360:1366,height:850});
+  await open(page,'about&record=portfolio',lang);
+  const sample=page.locator('.mep-case');
+  await expect(sample).toContainText(ro?'50,06 mm':'50.06 mm');
+  await expect(sample).toContainText(ro?'date ipotetice':'hypothetical data');
+  const links=await sample.locator('a').evaluateAll(as=>as.map(a=>a.href));
+  expect(links).toHaveLength(3);
+  for(const [i,selector] of ['#tolerance-calculator output','#lesson-section-panel[data-state=READY]','#DOC-ilac-g8[open]'].entries()){
+   await page.goto(links[i]);
+   await expect(page.locator(selector)).toBeVisible();
+   if(!i)await expect(page.locator(selector)).toContainText(ro?'intersectează limita':'overlaps limit');
+   if(i===1)expect(page.url()).toContain('lesson=metrology-03');
+   await healthy(page);
+  }
+  await open(page,'library&record=controls',lang);
+  const controls=page.locator('#control-systems-reference');
+  const link=await controls.locator(':scope > a').boundingBox();
+  const label=await controls.locator('label').first().boundingBox();
+  expect(label.y).toBeGreaterThan(link.y+link.height);
+  await open(page,'library&record=formulas',lang);
+  await page.fill('#diameter-r','-2');
+  await expect(page.locator('#diameter output')).toHaveText(ro?'Introdu numere pozitive.':'Enter positive numbers.');
+  await page.fill('#milling-feed-z','1.5');
+  await expect(page.locator('#milling-feed output')).toContainText(ro?'întreg':'integer');
+  await page.fill('#radial-change-D2','41.8');
+  await expect(page.locator('#radial-change output')).toHaveText(ro?'-6,1 mm · Modul: 6,1 mm':'-6.1 mm · Magnitude: 6.1 mm');
+  await healthy(page);
+ }
+ // Fixture-only source approval. The shipped source allowlist stays empty.
+ await page.route('**/portfolio/projection.mjs',async route=>{
+  const response=await route.fetch();
+  const body=(await response.text()).replace('approvedSourceIds=Object.freeze([])',"approvedSourceIds=Object.freeze(['qa'])");
+  await route.fulfill({response,body});
+ });
+ await page.route('**/portfolio/projection.json',async route=>{
+  const response=await route.fetch(),json=await response.json(),label={en:'Fixture',ro:'Probă'};
+  json.skills=['theoretical-study','conceptual-exercise','conceptual-simulation','supervised-practical-training','verified-certification'].map(evidenceType=>({
+   id:evidenceType,title:label,scope:label,limitations:label,statement:label,evidenceType,publicSourceIds:['qa']
+  }));
+  await route.fulfill({json});
+ });
+ for(const lang of ['ro','en']){
+  await open(page,'about&record=skills',lang);
+  const labels=page.locator('.mep-evidence-label');
+  await expect(labels).toHaveCount(5);
+  await expect(labels.first()).toHaveText(lang==='ro'?'Studiu teoretic':'Theoretical study');
+  await expect(labels.last()).toHaveText(lang==='ro'?'Certificare verificată':'Verified certification');
+  await healthy(page);
+ }
+});
 const lesson='training&stage=STAGE-01&module=intro&lesson=intro-intro';
 async function open(page,path,lang,state='READY'){
  await page.goto('/index.html?lang='+lang+'&view='+path);
