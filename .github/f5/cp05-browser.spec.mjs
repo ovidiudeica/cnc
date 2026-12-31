@@ -2,6 +2,21 @@ import {test,expect} from '@playwright/test';
 import {readFileSync} from 'node:fs';
 import {createRequire} from 'node:module';
 const require=createRequire(import.meta.url);
+test('Outcome headings and lists require real lesson objectives',async({page})=>{
+ for(const lang of ['en','ro']){
+  for(const [module,id,hasObjectives] of [['drawings','drawings-03',false],['intro','intro-03',true]]){
+   await open(page,'training&module='+module+'&lesson='+id+'#learning-outcomes',lang);
+   const panel=page.locator('#lesson-section-panel[data-state=READY]');
+   await expect(panel).toBeVisible();
+   await expect(panel.locator('ul:empty')).toHaveCount(0);
+   const heading=panel.getByRole('heading',{name:lang==='ro'?'Obiectivele lecției (nu realizări personale)':'Lesson objectives (not achievements)',exact:true});
+   await expect(heading).toHaveCount(hasObjectives?1:0);
+   if(hasObjectives)await expect(heading.locator('xpath=following-sibling::ul[1]/li').first()).toBeVisible();
+   await expect(panel.getByRole('heading',{name:lang==='ro'?'Categorii de dovezi':'Evidence categories'})).toBeVisible();
+   await healthy(page);
+  }
+ }
+});
 test('Portfolio evidence, inspection example and engineering feedback',async({page})=>{
  for(const lang of ['en','ro']){
   const ro=lang==='ro';

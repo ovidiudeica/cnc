@@ -6,7 +6,7 @@ import stage_public_only as f9
 
 HERE = Path(__file__).resolve().parent
 EXTRA_CSS = 'assets/css/style.css'
-TOTAL = 629282
+TOTAL = 629320
 
 def check(ok, msg):
     if not ok: raise f9.BoundaryError(msg)
