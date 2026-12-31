@@ -7,6 +7,7 @@ for(const lang of ['en','ro'])test('CIM candidate navigation and local links '+l
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
  for(const view of ['home','about','training','library']){
   await page.goto(origin+'/index.html?view='+view+'&lang='+lang);
+  await expect(page.locator('main')).toHaveAttribute('data-state','READY');
   await expect(page.locator('nav a[aria-current=page]')).toBeVisible();
   const links=await page.locator('nav a[href]').evaluateAll(nodes=>nodes.map(n=>n.href));
   expect(links.length).toBeGreaterThan(0);
@@ -21,7 +22,8 @@ for(const lang of ['en','ro'])test('CIM candidate navigation and local links '+l
 for(const lang of ['en','ro'])test('CIM candidate accessibility inventory '+lang,async({page})=>{
  for(const view of ['home','about','training','library']){
  await page.goto(origin+'/index.html?view='+view+'&lang='+lang);
- await expect(page.locator('nav a[aria-current=page]')).toBeVisible();
+ await expect(page.locator('main')).toHaveAttribute('data-state','READY');
+  await expect(page.locator('nav a[aria-current=page]')).toBeVisible();
  // Serve the pinned test dependency via a test-only same-origin intercepted URL.
  const axeUrl=origin+'/__qa_axe.js';
  await page.unroute(axeUrl);

@@ -7,4 +7,9 @@ export async function renderMaterials(parent,lang,signal){const ro=lang==='ro',t
 try{const source=await loadJSON(new URL('../v7-training/content/materials.json',import.meta.url),signal);const records=materialReferences(source);if(signal?.aborted||!root.isConnected)return;const label=el('label',tr('Search engineering materials','Caută materiale inginerești'));label.htmlFor='engineering-materials-query';const input=el('input');input.id=label.htmlFor;input.type='search';const status=el('p');status.setAttribute('role','status');const list=el('div');list.id='engineering-materials-results';root.append(label,input,status,list);
 function reveal(){const d=document.getElementById(location.hash.slice(1));if(d&&list.contains(d)){d.open=true;d.scrollIntoView({block:'nearest'});}}
 function draw(){const matches=filterMaterials(records,input.value);status.textContent=matches.length+' / '+records.length;list.replaceChildren();for(const x of matches){const d=el('details');d.id=x.id;d.append(el('summary',x.title[lang]),el('p',x.body[lang]));const a=el('a',tr('Source lesson','Lecția sursă'));a.href='?'+new URLSearchParams({view:'training',lang,stage:'STAGE-01',module:'materials',lesson:x.id})+'#theory';const direct=el('a',tr('Direct link','Link direct'));direct.href='#'+x.id;d.append(a,el('p'),direct);list.append(d);}reveal();}
-input.addEventListener('input',draw);window.addEventListener('hashchange',reveal,{signal});draw();}catch{if(signal?.aborted||!root.isConnected)return 'CANCELLED';root.append(el('p',tr('Reference unavailable','Referință indisponibilă')));return 'DEGRADED';}}
+input.addEventListener('input',draw);function follow(){
+ const id=location.hash.slice(1);
+ if(!document.getElementById(id)&&records.some(item=>item.id===id)){input.value='';draw();}
+ else reveal();
+}
+window.addEventListener('hashchange',follow,{signal});draw();}catch{if(signal?.aborted||!root.isConnected)return 'CANCELLED';root.append(el('p',tr('Reference unavailable','Referință indisponibilă')));return 'DEGRADED';}}

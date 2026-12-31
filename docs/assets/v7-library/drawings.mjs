@@ -8,7 +8,12 @@ export async function renderDrawings(parent,lang,signal){const ro=lang==='ro',tr
 mountCalculators(root,lang);try{const {data:source,degraded}=await loadDrawings(signal);const records=drawingReferences(source);if(signal?.aborted||!root.isConnected)return;const label=el('label',tr('Search engineering drawings','Caută desene tehnice'));label.htmlFor='engineering-drawings-query';const input=el('input');input.id=label.htmlFor;input.type='search';const status=el('p');status.setAttribute('role','status');const list=el('div');list.id='engineering-drawings-results';root.append(label,input,status,list);
 function reveal(){const d=document.getElementById(location.hash.slice(1));if(d&&list.contains(d)){d.open=true;d.scrollIntoView({block:'nearest'});}}
 function draw(){const matches=filterDrawings(records,input.value);status.textContent=matches.length+' / '+records.length;list.replaceChildren();for(const x of matches){const d=el('details');d.id=x.id;d.append(el('summary',x.title[lang]),el('p',x.body[lang]));for(const raw of x.visuals){try{const v=projectVisual(raw,lang);const fig=el('figure'),img=el('img');img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(v.svg);img.alt=v.title;fig.append(img,el('figcaption',v.caption));d.append(fig);}catch{d.append(el('p',tr('Diagram unavailable.','Diagramă indisponibilă.')));}}const a=el('a',tr('Source lesson','Lecția sursă'));a.href='?'+new URLSearchParams({view:'training',lang,stage:'STAGE-01',module:'drawings',lesson:x.id})+'#theory';const direct=el('a',tr('Direct link','Link direct'));direct.href='#'+x.id;d.append(a,el('p'),direct);list.append(d);}reveal();}
-input.addEventListener('input',draw);window.addEventListener('hashchange',reveal,{signal});draw();if(degraded)return 'DEGRADED';}catch{if(signal?.aborted||!root.isConnected)return 'CANCELLED';root.append(el('p',tr('Reference unavailable','Referință indisponibilă')));return 'DEGRADED';}}
+input.addEventListener('input',draw);function follow(){
+ const id=location.hash.slice(1);
+ if(!document.getElementById(id)&&records.some(item=>item.id===id)){input.value='';draw();}
+ else reveal();
+}
+window.addEventListener('hashchange',follow,{signal});draw();if(degraded)return 'DEGRADED';}catch{if(signal?.aborted||!root.isConnected)return 'CANCELLED';root.append(el('p',tr('Reference unavailable','Referință indisponibilă')));return 'DEGRADED';}}
 
 export function limits(n,lower,upper){if(![n,lower,upper].every(Number.isFinite)||n<=0||lower>upper||n+lower<0)throw Error('Invalid input');return finite([n+lower,n+upper]);}
 function finite(v){if(!v.every(Number.isFinite))throw Error('Invalid result');return v;}

@@ -23,7 +23,7 @@ window.addEventListener('hashchange',reconcile);window.addEventListener('popstat
 const skip=document.querySelector('.skip');skip.textContent=tr('Skip to content','Sari la conținut');skip.onclick=e=>{e.preventDefault();main.focus();main.scrollIntoView({block:'start'});};
 document.title=current[ro?2:1]+' | CNC Machining & Programming';
 const notice=el('p');
-notice.className='route-status';
+notice.className='route-status visually-hidden';
 notice.setAttribute('role','status');
 main.before(notice);
 let active;

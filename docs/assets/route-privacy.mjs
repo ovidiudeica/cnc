@@ -2,6 +2,9 @@ import catalog from './v7-training/catalog.mjs';
 import {normalizeAbout} from './about-registry.mjs';
 import {libraryCards} from './v7-library/registry.mjs';
 import {loadKnowledge} from './v7-search/index.mjs';
+// These library details link to the same approved lesson displayed by the
+// collection. Authorise the exact module/lesson pair only after Knowledge.
+const lessonCollections=Object.freeze({tools:'tools',materials:'materials',machines:'anatomy',drawings:'drawings'});
 const one=(q,k)=>q.getAll(k).length===1?q.get(k):null;
 const sections=['theory','visual-lab','learning-outcomes','technical-references','retired-learning-activity'];
 const retired=new Set(['exercises','assessment','revision']);
@@ -19,7 +22,11 @@ export async function sanitizeRoute(search,hash='',knowledge=loadKnowledge){
  }
  if(view==='library'&&libraryCards.some(c=>c.id===record))q.set('record',record);
  if(!anchor&&h&&/^[A-Za-z0-9_-]{1,160}$/.test(h)&&['training','library','about'].includes(view)){
-  try{const {index}=await knowledge();const keys=[...q.keys()].filter(k=>k!=='view'&&k!=='lang');const match=index.find(x=>x.destination.view===view&&(x.destination.anchor===h||x.anchorAliases?.includes(h))&&Object.keys(x.destination.params).length===keys.length&&Object.entries(x.destination.params).every(([k,val])=>q.get(k)===val));if(match)anchor=match.destination.anchor;}catch{}
+  try{const {index}=await knowledge();const keys=[...q.keys()].filter(k=>k!=='view'&&k!=='lang');const match=index.find(x=>x.destination.view===view&&(x.destination.anchor===h||x.anchorAliases?.includes(h))&&Object.keys(x.destination.params).length===keys.length&&Object.entries(x.destination.params).every(([k,val])=>q.get(k)===val));if(match)anchor=match.destination.anchor;
+   else if(view==='library'&&q.get('record')===record&&Object.hasOwn(lessonCollections,record)){
+    const module=lessonCollections[record];
+    if(index.some(x=>x.type==='lesson'&&x.destination.params.module===module&&x.destination.params.lesson===h))anchor=h;
+   }}catch{}
  }
  return {q,hash:anchor?'#'+anchor:''};
 }

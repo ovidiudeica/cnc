@@ -419,7 +419,7 @@ body{background-color:#f3f6fa}
 .mep-grid .mep-card{border-color:#bdcede;box-shadow:0 2px 4px #14366208}
 .mep-grid a.mep-card:hover{border-color:var(--cnc-accent);box-shadow:0 4px 12px #14366214}
 @media(max-width:900px){
- .home-hero{grid-template-columns:minmax(0,1fr)}
+ .home-hero{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
  .home-hero .mep-geometry svg{max-width:18rem}
 }
 @media(max-width:599px){

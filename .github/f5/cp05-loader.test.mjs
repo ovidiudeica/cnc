@@ -131,3 +131,31 @@ test('A15.03,07–11,16 deadlines include body and never reset on a late lease',
  assert.ok(!request.aborted);const joined=loadProjection();t.mock.timers.tick(10000);
  await assert.rejects(joined,{name:'TimeoutError'});assert.ok(request.aborted);
 });
+
+// Each fixture fails a different mandatory transport. Prior successful requests
+// must not make another generation appear complete.
+test('A06/14 each of 29 mandatory resources fails closed',async()=>{
+ const {Worker}=await import('node:worker_threads');
+ const manifest=await read(new URL('F5-SHA256SUMS.txt',import.meta.url));
+ const files=manifest.trim().split(/\r?\n/).map(x=>x.split('  ')[1]).filter(x=>x.endsWith('.json'));
+ assert.equal(files.length,29);
+ for(const file of files){
+  const result=await new Promise((resolve,reject)=>{
+   const worker=new Worker(new URL('source-failure.mjs',import.meta.url),{workerData:file});
+   worker.once('message',resolve);worker.once('error',reject);
+   worker.once('exit',code=>{if(code)reject(new Error('Worker exited '+code))});
+  });
+  assert.deepEqual(result,{failed:true,requests:1},file);
+ }
+});
+test('CP09 direct destinations, known aliases and privacy exclusions',async()=>{
+ const {legacyDestination}=await import('../../docs/assets/legacy-routes.mjs');
+ const params='?view=training&stage=STAGE-01&module=intro&lesson=intro-intro';
+ assert.ok(!legacyDestination('training.html',params,'#theory-topic-999').includes('#'));
+ assert.ok(legacyDestination('training.html',params,'#theory-topic-0').includes('#theory-topic-intro-intro-'));
+ const valid='?view=library&record=drawings';
+ const id=(await loadKnowledge()).index.find(x=>x.type==='lesson'&&x.destination.params.module==='drawings').destination.params.lesson;
+ assert.equal((await sanitizeRoute(valid,'#'+id)).hash,'#'+id);
+ assert.equal((await sanitizeRoute(valid,'#intro-intro')).hash,'');
+ assert.equal((await sanitizeRoute(valid+'&record=drawings','#'+id)).hash,'');
+});
