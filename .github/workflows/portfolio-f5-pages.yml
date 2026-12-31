@@ -1,15 +1,16 @@
-name: Portfolio F5 — controlled static Pages
+# OFFLINE PROPOSAL ONLY. Do not install or dispatch without separate approval.
+name: CNC official Pages recovery
 on:
   workflow_dispatch:
     inputs:
       expected_commit:
-        description: 'Separately approved main commit containing exact F5 docs and reviewed tooling'
-        required: true
         type: string
+        required: true
+        description: Separately approved workflow installation commit
       publish:
-        description: 'Authorize actual Pages deployment (false = artifact only)'
         type: boolean
         default: false
+        description: Separately authorized publication
 permissions:
   contents: read
 concurrency:
@@ -17,101 +18,160 @@ concurrency:
   cancel-in-progress: false
 jobs:
   package:
-    if: github.ref == 'refs/heads/main' && github.repository == 'ovidiudeica/cnc'
+    permissions:
+      contents: read
+      pages: read
+    if: github.repository == 'ovidiudeica/cnc' && github.ref == 'refs/heads/main' && github.run_attempt == 1
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     outputs:
-      tar_sha256: ${{ steps.package.outputs.tar_sha256 }}
+      tar_sha256: ${{ steps.tarhash.outputs.sha256 }}
+      artifact_id: ${{ steps.upload.outputs.artifact_id }}
+      artifact_name: ${{ steps.identity.outputs.name }}
     steps:
-      - name: Check exact authorized commit
+      - name: Check authorized main commit
         env:
           EXPECTED: ${{ inputs.expected_commit }}
         run: |
           [[ "$EXPECTED" =~ ^[0-9a-f]{40}$ && "$EXPECTED" == "$GITHUB_SHA" ]]
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+      - id: identity
+        run: echo "name=github-pages-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
+          ref: 306a1b584e0387331eed8db91041d1335f2f4b99
           persist-credentials: false
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /docs/
             /.github/f5/
-      - name: Create verified static artifact (no Jekyll)
-        id: package
+      - name: Verify exact candidate and public payload
         run: |
-          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          test "$(git rev-parse HEAD:docs)" = 'c7beab2129e6308824483c42cc0cd7f2ab4f7434'
-          mkdir "$RUNNER_TEMP/f5-pages"
-          python3 .github/f5/distribution.py package docs "$RUNNER_TEMP/f5-pages/artifact.tar"
-          echo "tar_sha256=$(sha256sum "$RUNNER_TEMP/f5-pages/artifact.tar" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = '306a1b584e0387331eed8db91041d1335f2f4b99'
+          test "$(git rev-parse HEAD:docs)" = 'f76e39df62b0b2a1b84a2be5cf6475aca38401ba'
+          python3 .github/f5/distribution.py verify-source docs
+      - uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b
         with:
-          name: github-pages
-          path: ${{ runner.temp }}/f5-pages/artifact.tar
+          enablement: false
+      - id: upload
+        uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b
+        with:
+          name: ${{ steps.identity.outputs.name }}
+          path: docs
           retention-days: 1
-          if-no-files-found: error
-          compression-level: 6
+      - id: tarhash
+        run: |
+          set -euo pipefail
+          echo "sha256=$(sha256sum "$RUNNER_TEMP/artifact.tar" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
   verify-artifact:
     needs: package
+    outputs:
+      verified_id: ${{ steps.binding.outputs.id }}
+      verified_name: ${{ steps.binding.outputs.name }}
+    if: github.repository == 'ovidiudeica/cnc' && github.ref == 'refs/heads/main' && github.run_attempt == 1
     runs-on: ubuntu-24.04
     timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
+          ref: 306a1b584e0387331eed8db91041d1335f2f4b99
           persist-credentials: false
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /.github/f5/
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+      - name: Check exact verifier and artifact ID
+        env:
+          ARTIFACT_ID: ${{ needs.package.outputs.artifact_id }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = '306a1b584e0387331eed8db91041d1335f2f4b99'
+          [[ "$ARTIFACT_ID" =~ ^[1-9][0-9]*$ ]]
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
-          name: github-pages
+          artifact-ids: ${{ needs.package.outputs.artifact_id }}
           path: ${{ runner.temp }}/f5-verified
-      - name: Verify downloaded artifact before any deployment
+          merge-multiple: true
+      - name: Verify downloaded official Pages TAR
         env:
           EXPECTED_TAR: ${{ needs.package.outputs.tar_sha256 }}
         run: |
-          python3 - "$RUNNER_TEMP/f5-verified" <<'PY'
+          set -euo pipefail
+          python3 - "$RUNNER_TEMP/f5-verified" <<'PYCODE'
           import pathlib,sys
           p=pathlib.Path(sys.argv[1]); entries=list(p.iterdir())
           if len(entries)!=1 or entries[0].name!='artifact.tar' or entries[0].is_symlink() or not entries[0].is_file(): raise SystemExit('Unexpected artifact wrapper')
-          PY
+          PYCODE
           [[ "$EXPECTED_TAR" =~ ^[0-9a-f]{64}$ ]]
           test "$(sha256sum "$RUNNER_TEMP/f5-verified/artifact.tar" | cut -d' ' -f1)" = "$EXPECTED_TAR"
           python3 .github/f5/distribution.py verify-tar "$RUNNER_TEMP/f5-verified/artifact.tar"
+      - name: Bind verified ID to unique name
+        id: binding
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_ID: ${{ needs.package.outputs.artifact_id }}
+          ARTIFACT_NAME: ${{ needs.package.outputs.artifact_name }}
+        run: |
+          set -euo pipefail
+          [[ "$ARTIFACT_ID" =~ ^[1-9][0-9]*$ ]]
+          test "$ARTIFACT_NAME" = "github-pages-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          gh api --paginate "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?per_page=100" | jq -es --arg name "$ARTIFACT_NAME" --arg id "$ARTIFACT_ID" '[.[].artifacts[] | select(.name == $name)] | length == 1 and (.[0].id | tostring) == $id and .[0].expired == false'
+          printf "id=%s\nname=%s\n" "$ARTIFACT_ID" "$ARTIFACT_NAME" >> "$GITHUB_OUTPUT"
   deploy:
-    if: inputs.publish == true && github.ref == 'refs/heads/main' && github.repository == 'ovidiudeica/cnc'
+    if: needs.verify-artifact.result == 'success' && inputs.publish == true && github.repository == 'ovidiudeica/cnc' && github.ref == 'refs/heads/main' && github.run_attempt == 1
     needs: verify-artifact
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
       contents: read
+      actions: read
       pages: write
       id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Recheck authorized main HEAD immediately before deployment
+      - name: Recheck authorized main HEAD
         env:
           EXPECTED: ${{ inputs.expected_commit }}
           GH_TOKEN: ${{ github.token }}
         run: |
           [[ "$EXPECTED" =~ ^[0-9a-f]{40}$ && "$EXPECTED" == "$GITHUB_SHA" ]]
           test "$(gh api repos/ovidiudeica/cnc/git/ref/heads/main --jq '.object.sha')" = "$EXPECTED"
-      - name: Deploy the verified artifact from this run
-        id: deployment
-        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4.0.5
+      - name: Recheck verified artifact binding
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_ID: ${{ needs.verify-artifact.outputs.verified_id }}
+          ARTIFACT_NAME: ${{ needs.verify-artifact.outputs.verified_name }}
+        run: |
+          set -euo pipefail
+          [[ "$ARTIFACT_ID" =~ ^[1-9][0-9]*$ ]]
+          test "$ARTIFACT_NAME" = "github-pages-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          gh api --paginate "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?per_page=100" | jq -es --arg name "$ARTIFACT_NAME" --arg id "$ARTIFACT_ID" '[.[].artifacts[] | select(.name == $name)] | length == 1 and (.[0].id | tostring) == $id and .[0].expired == false'
+      - id: deployment
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e
         with:
-          artifact_name: github-pages
+          artifact_name: ${{ needs.verify-artifact.outputs.verified_name }}
   live-parity:
     needs: deploy
+    if: needs.deploy.result == 'success' && inputs.publish == true && github.repository == 'ovidiudeica/cnc' && github.ref == 'refs/heads/main' && github.run_attempt == 1
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    permissions:
+      contents: read
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
+          ref: 306a1b584e0387331eed8db91041d1335f2f4b99
           persist-credentials: false
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /docs/
             /.github/f5/
-      - run: python3 .github/f5/live-parity.py docs "$GITHUB_SHA"
+      - run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = '306a1b584e0387331eed8db91041d1335f2f4b99'
+          test "$(git rev-parse HEAD:docs)" = 'f76e39df62b0b2a1b84a2be5cf6475aca38401ba'
+          python3 .github/f5/live-parity.py docs "$GITHUB_SHA"
