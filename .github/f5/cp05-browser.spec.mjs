@@ -2,6 +2,44 @@ import {test,expect} from '@playwright/test';
 import {readFileSync} from 'node:fs';
 import {createRequire} from 'node:module';
 const require=createRequire(import.meta.url);
+test('Distinct public page titles, language context and inspection entry point',async({page})=>{
+ for(const lang of ['en','ro']){
+  await page.setViewportSize({width:lang==='en'?1366:360,height:820});
+  await open(page,'home',lang);
+  await expect(page.locator('header nav a[aria-current=page]')).toHaveCount(1);
+  await page.click('.home-hero .primary');
+  await expect(page.locator('.mep-case')).toBeVisible();
+  await expect(page.locator('main')).toHaveAttribute('data-state','READY');
+  const title=await page.title();
+  expect(title).toContain(await page.locator('main h1').innerText());
+  await expect(page.locator('header nav a[aria-current=location]')).toBeVisible();
+  await open(page,'about&record=contact',lang);
+  expect(await page.title()).not.toEqual(title);
+  await open(page,'library&record=tables',lang);
+  expect(await page.title()).toContain(await page.locator('#library-title').innerText());
+  for(const code of ['en','ro'])await expect(page.locator('#table-instruments td span[lang='+code+']')).toHaveCount(4);
+  await expect(page.locator('#tables-results td a[aria-label]')).toHaveCount(28);
+  const frame=page.locator('#table-units .table-scroll'),hint=page.locator('#table-units-hint');
+  await page.setViewportSize({width:320,height:640});
+  await expect(hint).toBeVisible();
+  await expect(frame).toHaveAttribute('aria-describedby','table-units-hint');
+  await page.setViewportSize({width:1366,height:820});
+  await expect(hint).toBeHidden();
+  await expect(frame).not.toHaveAttribute('aria-describedby','table-units-hint');
+  await page.fill('#tables-query','absent-xyz-98765');
+  await expect(page.locator('#technical-tables [role=status]')).toHaveText(lang==='ro'?'Rânduri găsite: 0':'Matching rows: 0');
+  const titles=new Set();
+  for(const module of ['safety','anatomy']){
+   await open(page,'training&module='+module+'&lesson='+module+'-intro',lang);
+   const tab=await page.title();
+   expect(tab).toContain(await page.locator('main h1').innerText());
+   expect(tab).toContain(await page.locator('.mep-breadcrumbs a').nth(-2).innerText());
+   titles.add(tab);
+   await healthy(page);
+  }
+  expect(titles.size).toBe(2);
+ }
+});
 test('Outcome headings and lists require real lesson objectives',async({page})=>{
  for(const lang of ['en','ro']){
   for(const [module,id,hasObjectives] of [['drawings','drawings-03',false],['intro','intro-03',true]]){

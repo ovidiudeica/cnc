@@ -12,7 +12,7 @@ const current=routes.find(r=>r[0]===q.get('view'))??routes[0];document.documentE
 const href=(view,l=lang)=>'./index.html?'+new URLSearchParams({view,lang:l});
 const header=document.querySelector('#header'),main=document.querySelector('#main');
 const brand=el('a');brand.className='shell-brand';brand.href=href('home');const identity=el('div');identity.className='shell-identity';const subtitle=el('span');identity.append(el('strong','CNC MACHINING'),subtitle);brand.append(identity);
-const nav=el('nav');nav.setAttribute('aria-label',tr('Main navigation','Navigare principală'));for(const r of routes){const a=el('a',r[ro?2:1]);a.href=href(r[0]);if(r===current)a.setAttribute('aria-current','page');nav.append(a);}
+const nav=el('nav');nav.setAttribute('aria-label',tr('Main navigation','Navigare principală'));for(const r of routes){const a=el('a',r[ro?2:1]);a.href=href(r[0]);if(r===current)a.setAttribute('aria-current',q.has('stage')||q.has('module')||q.has('lesson')||q.has('record')?'location':'page');nav.append(a);}
 const tools=el('div');tools.className='shell-tools';mountSearch(tools,lang);
 const languages=el('div');languages.className='shell-languages';languages.setAttribute('role','group');languages.setAttribute('aria-label',tr('Language','Limbă'));
 for(const l of ['en','ro']){const a=el('a',l.toUpperCase());a.lang=l;a.hreflang=l;a.setAttribute('aria-label',l==='en'?'English':'Română');a.dataset.language=l;if(l===lang)a.setAttribute('aria-current','true');languages.append(a);}const search=tools.firstElementChild;search.classList.add('shell-search');
@@ -21,7 +21,20 @@ function updateLanguage(){for(const a of languages.children){const p=new URLSear
 let epoch=0;async function reconcile(){const n=++epoch,search=location.search,hash=location.hash;const result=await sanitizeRoute(search,hash);if(n!==epoch||location.search!==search||location.hash!==hash)return;const next='?'+result.q+result.hash;if(search+hash!==next)history.replaceState(null,'',next);if(result.q.toString()!==q.toString()){location.reload();return;}clean=result;q=result.q;updateLanguage();if(hash!==result.hash)window.dispatchEvent(new Event('cnc-anchor-normalized'));}
 window.addEventListener('hashchange',reconcile);window.addEventListener('popstate',reconcile);
 const skip=document.querySelector('.skip');skip.textContent=tr('Skip to content','Sari la conținut');skip.onclick=e=>{e.preventDefault();main.focus();main.scrollIntoView({block:'start'});};
-document.title=current[ro?2:1]+' | CNC Machining & Programming';
+const pageTitle=current[ro?2:1];
+function updatePageTitle(){
+ // Only use rendered, approved navigation labels. Never include raw parameters or search text.
+ const detail=current[0]==='library'&&q.has('record')?main.querySelector('#library-title')
+  :current[0]==='home'?null:main.querySelector('h1');
+ const parts=[detail?.textContent];
+ if(current[0]==='training'&&q.has('lesson')){
+  const trail=main.querySelectorAll('.mep-breadcrumbs a');
+  parts.push(trail[trail.length-2]?.textContent);
+ }
+ parts.push(pageTitle,'CNC Machining & Programming');
+ document.title=[...new Set(parts.filter(Boolean))].join(' | ');
+}
+updatePageTitle();
 const notice=el('p');
 notice.className='route-status visually-hidden';
 notice.setAttribute('role','status');
@@ -45,6 +58,7 @@ async function renderRoute(){
   state='DEGRADED';
  }
  if(signal.aborted||owner!==active||!main.isConnected)return;
+ updatePageTitle();
  main.dataset.state=state==='DEGRADED'?'DEGRADED':'READY';
  main.dataset.ready='true';
  main.removeAttribute('aria-busy');
