@@ -1,3 +1,5 @@
+import {loadJSON,sharedRequest,freezeTree} from '../shared/json-loader.mjs';
+import {buildNetwork} from './network.mjs';
 import {stableTopic} from '../v7-training/anchors.mjs';
 import catalog from '../v7-training/catalog.mjs';
 import {libraryCards} from '../v7-library/registry.mjs';
@@ -38,8 +40,19 @@ function validDestination(r){const d=r.destination,p=d?.params;if(!d||!p||Object
  const id=r.key.slice(r.type.length+1);switch(r.type){case 'lesson':return id===p.lesson&&d.anchor==='theory';case 'topic':return d.anchor===id&&id.startsWith('theory-topic-'+p.lesson+'-');case 'visual':return (id.startsWith('VIS-'+p.lesson+'-')&&d.anchor===id)||(id.startsWith(p.lesson+':')&&Object.hasOwn(demoTitles,id.split(':')[1])&&d.anchor==='demo-'+id.replace(':','-'));case 'outcome':return d.anchor==='outcome-'+id;case 'reference':return id.startsWith(p.lesson+':DOC-')&&d.anchor==='reference-'+id.slice(p.lesson.length+1);default:return false;}}
 export function resultHref(record,lang){if(!['en','ro'].includes(lang)||!record||!allTypes.has(record.type)||!validDestination(record))throw Error('Invalid destination');const d=record.destination;return '?'+new URLSearchParams({view:d.view,lang,...d.params})+(d.anchor?'#'+encodeURIComponent(d.anchor):'');}
 export function validateIndex(index){if(!Array.isArray(index))throw Error('Invalid index');const keys=new Set(),destinations=new Set(),revisions=new Set();for(const r of index){if(!allTypes.has(r.type)||!r.key?.startsWith(r.type+':')||! /^[a-z]+:[A-Za-z0-9_:-]+$/.test(r.key)||keys.has(r.key)||!validId(r.publicationRevision))throw Error('Invalid index key or revision');keys.add(r.key);revisions.add(r.publicationRevision);const href=resultHref(r,'en');const aliases=r.anchorAliases??[];if(!Array.isArray(aliases)||aliases.some(a=>typeof a!=='string'||!(r.type==='topic'?/^theory-topic-(0|[1-9][0-9]{0,2})$/.test(a):r.type==='document'&&/^DOC-[0-9]{3}$/.test(a))))throw Error('Invalid anchor alias');for(const uri of [href,...aliases.map(a=>href.slice(0,href.indexOf('#')+1)+a)]){if(destinations.has(uri))throw Error('Duplicate destination or alias');destinations.add(uri);}if(!pair(r.title).en.trim()||!r.title.ro.trim())throw Error('Empty title');pair(r.body);}if(revisions.size>1)throw Error('Mixed publication revision');return true;}
-async function readKnowledge(){const read=async p=>{const r=await fetch(new URL(p,import.meta.url));if(!r.ok)throw Error('Index source unavailable');return r.json();};const [entries,glossary,programs,references,tools,projection]=await Promise.all([Promise.all(catalog.modules.map(async m=>[m.id,await read('../v7-training/content/'+m.id+'.json')])),read('../v7-library/glossary.json'),read('../v7-library/programs.json'),read('../v7-training/references.json'),read('../v7-training/tools.json'),loadProjection()]);const index=buildIndex({contents:Object.fromEntries(entries),glossary,programs,references,tools,projection});return freezeTree({index,references,programs,projection,publicationRevision:projection.revision});}
-function freezeTree(value){if(value&&typeof value==='object'&&!Object.isFrozen(value)){for(const child of Object.values(value))freezeTree(child);Object.freeze(value);}return value;}
-export function createKnowledgeLoader(read=readKnowledge){let pending;return ()=>{if(!pending)pending=Promise.resolve().then(read).catch(e=>{pending=null;throw e;});return pending;};}
+export async function readKnowledge(signal){
+ const read=p=>loadJSON(new URL(p,import.meta.url),signal);
+ const [entries,glossary,programs,references,tools,projection]=await Promise.all([
+  Promise.all(catalog.modules.map(async m=>[m.id,await read('../v7-training/content/'+m.id+'.json')])),
+  read('../v7-library/glossary.json'),read('../v7-library/programs.json'),
+  read('../v7-training/references.json'),read('../v7-training/tools.json'),loadProjection(signal)
+ ]);
+ signal.throwIfAborted();
+ const index=buildIndex({contents:Object.fromEntries(entries),glossary,programs,references,tools,projection});
+ const sources={references,programs,projection,publicationRevision:projection.revision};
+ const graph=buildNetwork(index,sources,validateIndex);
+ return freezeTree({index,graph,...sources});
+}
+export function createKnowledgeLoader(read=readKnowledge){return sharedRequest(read,15000);}
 export const loadKnowledge=createKnowledgeLoader();
-export async function loadIndex(){return (await loadKnowledge()).index;}
+export async function loadIndex(signal){return (await loadKnowledge(signal)).index;}

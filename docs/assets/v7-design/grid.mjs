@@ -5,8 +5,10 @@ export function columns(count,width,{min=220,gap=16,max=4}={}){
  for(let n=capacity;n>=1;n--)if(count%n===0)return n;
 }
 export function attachGrid(el,options={}){
- const update=()=>{const count=Array.from(el.children).filter(x=>!x.hidden).length;el.style.setProperty('--columns',String(columns(count,el.clientWidth,options)));};
- const resize=new ResizeObserver(update),mutation=new MutationObserver(update);
+ const update=()=>{const count=Array.from(el.children).filter(x=>!x.hidden).length;const next=String(columns(count,el.clientWidth,options));if(el.style.getPropertyValue('--columns')!==next)el.style.setProperty('--columns',next);};
+ let frame;
+ const schedule=()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(update);};
+ const resize=new ResizeObserver(schedule),mutation=new MutationObserver(schedule);
  resize.observe(el);mutation.observe(el,{childList:true,attributes:true,subtree:true,attributeFilter:['hidden']});update();
- return ()=>{resize.disconnect();mutation.disconnect();};
+ return ()=>{cancelAnimationFrame(frame);resize.disconnect();mutation.disconnect();};
 }

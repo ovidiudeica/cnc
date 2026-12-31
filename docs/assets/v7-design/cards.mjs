@@ -2,7 +2,7 @@ const paths=['M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8 M4 21v-2a8 8 0 0 1 16 0v2','M4 
 export function card({family,title,meta,status,href,locked=false,ro=false}){
  const a=document.createElement(href&&!locked?'a':'article');a.className='card';a.dataset.family=String(family);if(href&&!locked)a.href=href;
  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');svg.classList.add('card-icon');const p=document.createElementNS(svg.namespaceURI,'path');p.setAttribute('d',paths[family]);p.setAttribute('fill','none');p.setAttribute('stroke','currentColor');p.setAttribute('stroke-width','1.5');p.setAttribute('stroke-linejoin','round');svg.append(p);
- const h=document.createElement('h3');h.className='card-title';h.textContent=title;a.append(svg,h);
+ const h=document.createElement(family===4||family===5?'h2':'h3');h.className='card-title';h.textContent=title;a.append(svg,h);
  if(locked){const m=document.createElement('span');m.className='card-meta';m.textContent=ro?'Acces privat':'Private access';a.append(m);return a;}
  if(meta){const m=document.createElement('span');m.className='card-meta';m.textContent=meta;a.append(m);}
  if(status){const labels={'mastered':['Mastered','Stăpânit'],'needs-improvement':['Needs improvement','Necesită îmbunătățire'],'not-passed':['Not passed','Nepromovat'],'not-started':['Not started','Neînceput']};const s=document.createElement('span');s.className='card-status '+status;s.textContent=labels[status][ro?1:0];a.append(s);}

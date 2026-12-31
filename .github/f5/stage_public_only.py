@@ -3,7 +3,7 @@
 import argparse, hashlib, json, os, re, shutil, stat, tempfile
 from pathlib import Path
 
-MANIFEST_SHA = 'c4b78ea8b5d5a86e3967d6add2bddac78972e28ec54037230397374491f69c48'
+MANIFEST_SHA = '8fff505ab3989bc71a9caafd76537d50720e1e6487c5907c771c4cafe595756e'
 EXCLUSIONS_SHA = '52373316bd0acf44cd5df292cf0d6f0b0445d18d269beb7c76157fc35f6eaaa8'
 class BoundaryError(ValueError): pass
 
@@ -52,7 +52,8 @@ def inventory(root, entries):
         with os.scandir(d) as scan:
             for x in scan:
                 p=prefix+x.name; safe_path(p)
-                s=x.stat(follow_symlinks=False)
+                s=os.lstat(x.path)
+                if getattr(s,'st_file_attributes',0) & 0x400: raise BoundaryError('Reparse point: '+p)
                 if stat.S_ISDIR(s.st_mode):
                     if p not in dirs: raise BoundaryError('Unexpected directory: '+p)
                     walk(Path(d)/x.name,p+'/')
@@ -64,12 +65,31 @@ def inventory(root, entries):
     if found!=expected: raise BoundaryError('Missing expected file(s)')
     return found
 
+def open_regular(f):
+    if os.name != 'nt':
+        return os.open(f,os.O_RDONLY|os.O_NOFOLLOW|os.O_NONBLOCK)
+    # Open the reparse point itself. Do not follow links or allow concurrent
+    # writes/deletes. read_exact checks the opened file ID against lstat.
+    import ctypes, msvcrt
+    from ctypes import wintypes as w
+    kernel=ctypes.WinDLL('kernel32',use_last_error=True)
+    create=kernel.CreateFileW
+    create.argtypes=[w.LPCWSTR,w.DWORD,w.DWORD,w.LPVOID,w.DWORD,w.DWORD,w.HANDLE]
+    create.restype=w.HANDLE
+    handle=create(str(f),0x80000000,1,None,3,0x00200000,None)
+    if handle==w.HANDLE(-1).value: raise ctypes.WinError(ctypes.get_last_error())
+    try:
+        return msvcrt.open_osfhandle(handle,os.O_RDONLY|os.O_BINARY)
+    except BaseException:
+        kernel.CloseHandle(w.HANDLE(handle))
+        raise
+
 def read_exact(root,p,digest):
     f=root/p
     if f.resolve(strict=True)!=f: raise BoundaryError('Linked path')
     st=f.lstat()
     if not stat.S_ISREG(st.st_mode) or st.st_nlink!=1: raise BoundaryError('Nonregular or linked source')
-    with os.fdopen(os.open(f,os.O_RDONLY|os.O_NOFOLLOW|os.O_NONBLOCK),'rb') as h:
+    with os.fdopen(open_regular(f),'rb') as h:
         opened=os.fstat(h.fileno())
         if (opened.st_dev,opened.st_ino)!=(st.st_dev,st.st_ino) or not stat.S_ISREG(opened.st_mode) or opened.st_nlink!=1: raise BoundaryError('Source changed')
         data=h.read()
@@ -102,6 +122,6 @@ def main():
     here=Path(__file__).resolve().parent; m=(here/'F5-SHA256SUMS.txt').read_bytes(); e=(here/'excluded-paths.txt').read_bytes()
     if sha(m)!=MANIFEST_SHA or sha(e)!=EXCLUSIONS_SHA: raise BoundaryError('Pinned input identity mismatch')
     entries=parse_manifest(m); excluded=e.decode('ascii').splitlines()
-    if len(entries)!=90 or len(excluded)!=50: raise BoundaryError('Pinned counts mismatch')
+    if len(entries)!=91 or len(excluded)!=50: raise BoundaryError('Pinned counts mismatch')
     print(json.dumps(stage(args.source,args.output_parent,entries,excluded),indent=2))
 if __name__=='__main__': main()

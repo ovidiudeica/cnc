@@ -1,9 +1,9 @@
 import catalog from '../v7-training/catalog.mjs';
 import {formulas} from '../v7-library/formulas.mjs';
 import {tables} from '../v7-library/tables.mjs';
-import {validateIndex} from './index.mjs';
+
 import {documentationIndex} from '../v7-library/documentation.mjs';
-export function buildNetwork(index,{references,programs,projection,publicationRevision}){validateIndex(index);if(publicationRevision!==projection.revision||index.some(n=>n.publicationRevision!==publicationRevision))throw Error('Mixed revision');const nodes=new Map(index.map(r=>[r.key,r]));if(nodes.size!==index.length)throw Error('Duplicate node');const edges=[],seen=new Set(),adj=new Map(index.map(r=>[r.key,[]]));
+export function buildNetwork(index,{references,programs,projection,publicationRevision},validateIndex){validateIndex(index);if(publicationRevision!==projection.revision||index.some(n=>n.publicationRevision!==publicationRevision))throw Error('Mixed revision');const nodes=new Map(index.map(r=>[r.key,r]));if(nodes.size!==index.length)throw Error('Duplicate node');const edges=[],seen=new Set(),adj=new Map(index.map(r=>[r.key,[]]));
 function add(from,to,relation,source){if(!nodes.has(from)||!nodes.has(to)||from===to)throw Error('Invalid edge '+from+' '+to);const key=JSON.stringify([from,to,relation]);if(seen.has(key))return;seen.add(key);const edge=Object.freeze({from,to,relation,source});edges.push(edge);adj.get(from).push(edge);adj.get(to).push(edge);}
 for(const s of catalog.stages)for(const mid of s.moduleIds){add('stage:'+s.id,'module:'+mid,'contains','catalog');const m=catalog.modules.find(x=>x.id===mid);for(const l of m.lessons)add('module:'+mid,'lesson:'+l.id,'contains','catalog');}
 for(const n of index)if(['topic','visual','outcome','reference'].includes(n.type))add('lesson:'+n.destination.params.lesson,n.key,'contains',n.type==='topic'?'studySections':n.type);

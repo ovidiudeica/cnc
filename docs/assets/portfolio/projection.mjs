@@ -1,3 +1,4 @@
+import {sharedRequest} from '../shared/json-loader.mjs';
 import catalog from '../v7-training/catalog.mjs';
 import {safeReference} from '../shared/safe-reference.mjs';
 // Embedded approved schema: no separate public file and no private reader.
@@ -26,5 +27,14 @@ export function validateProjection(input,{sourceIds=approvedSourceIds,urls=appro
  return freeze(p);
 }
 function freeze(x){if(x&&typeof x==='object'){for(const v of Object.values(x))freeze(v);Object.freeze(x);}return x;}
-let pending;export function loadProjection(){return pending??=(async()=>{const r=await fetch(new URL('./projection.json',import.meta.url));if(!r.ok)throw Error('Projection unavailable');const raw=await r.text();if(raw.length>2_000_000)bad();return validateProjection(JSON.parse(raw));})().catch(e=>{pending=null;throw e;});}
+// Projection owns its transport even when Knowledge abandons its lease.
+export const loadProjection=sharedRequest(async signal=>{
+ const url=new URL('./projection.json',import.meta.url);
+ const r=await fetch(url,{signal,redirect:'error',mode:'same-origin'});
+ if(!r.ok||r.redirected||(r.url&&r.url!==url.href))throw Error('Projection unavailable');
+ const raw=await r.text();
+ signal.throwIfAborted();
+ if(raw.length>2_000_000)bad();
+ return validateProjection(JSON.parse(raw));
+},10000,true);
 export function studyStatus(p,lessonId){return p.studyRecords.find(x=>x.lessonId===lessonId)?.studyStatus??'not-published';}

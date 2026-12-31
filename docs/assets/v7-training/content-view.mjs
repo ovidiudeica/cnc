@@ -1,3 +1,4 @@
+import {loadJSON} from '../shared/json-loader.mjs';
 import {educationalStatus,statusLabel} from './print-view.mjs';
 import {projectVisual} from './visuals.mjs';
 import {stableTopic} from './anchors.mjs';
@@ -21,13 +22,13 @@ export async function renderContent(panel,section,moduleId,lessonId,lang,signal)
  const target=el('div');panel.append(target);const placeholder=panel.querySelector('p');
  try{
  if(!/^[A-Za-z0-9_-]+$/.test(moduleId))throw Error('Invalid module');
- const response=await fetch(new URL('./content/'+moduleId+'.json',import.meta.url));if(!response.ok)throw Error('Unavailable');
- const data=await response.json(),l=data[lessonId];if(!l)throw Error('Unavailable');
+ const source=await loadJSON(new URL('./content/'+moduleId+'.json',import.meta.url),signal);
+ const data=source,l=data[lessonId];if(!l)throw Error('Unavailable');
  if(signal?.aborted||!target.isConnected)return;placeholder?.remove();
  if(section==='theory'){
  target.append(el('p',l.body[lang]));
- if(l.objectives.length){target.append(el('h4',tr('Lesson objectives — not personal outcomes','Obiectivele lecției — nu rezultate personale')));const ul=el('ul');for(const o of l.objectives)ul.append(el('li',o[lang]));target.append(ul);}
- for(const [i,b] of [...l.studySections,...l.examples].entries()){const article=el('article'),h=el('h4',b.title[lang]);if(i<l.studySections.length){const identity=stableTopic(b,lessonId);h.id=identity.id;h.dataset.legacyAnchor=identity.alias;h.tabIndex=-1;}article.append(h,el('p',b.body[lang]));target.append(article);}
+ if(l.objectives.length){target.append(el('h3',tr('Lesson objectives — not personal outcomes','Obiectivele lecției — nu rezultate personale')));const ul=el('ul');for(const o of l.objectives)ul.append(el('li',o[lang]));target.append(ul);}
+ for(const [i,b] of [...l.studySections,...l.examples].entries()){const article=el('article'),h=el('h3',b.title[lang]);if(i<l.studySections.length){const identity=stableTopic(b,lessonId);h.id=identity.id;h.dataset.legacyAnchor=identity.alias;h.tabIndex=-1;}article.append(h,el('p',b.body[lang]));target.append(article);}
  const status=el('p',statusLabel(l,lang));status.dataset.educationalStatus=educationalStatus(l);target.prepend(status);const headerNote=panel.closest('.lesson-redesign')?.querySelector('.lesson-header .lesson-educational-note');if(headerNote)headerNote.textContent=statusLabel(l,lang);const next=el('a',tr('Explore Visual Lab','Explorează laboratorul vizual'));next.href='#visual-lab';next.className='mep-cta';target.append(next);
  }else{
  const diagrams=[];
@@ -55,11 +56,11 @@ export async function renderContent(panel,section,moduleId,lessonId,lang,signal)
   toggle.addEventListener('click',()=>update(!state.expanded),{signal});f.append(controls,hint,viewport,el('figcaption',v.caption),probe);target.append(f);diagrams.push({viewport,probe,update});
  }
  if(diagrams.length){
-  const observer=new ResizeObserver(()=>{if(!signal?.aborted)for(const d of diagrams)d.update();});
-  signal?.addEventListener('abort',()=>observer.disconnect(),{once:true});
+  let frame;const observer=new ResizeObserver(()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(()=>{if(!signal?.aborted&&target.isConnected)for(const d of diagrams)d.update();});});
+  signal?.addEventListener('abort',()=>{observer.disconnect();cancelAnimationFrame(frame);},{once:true});
   for(const d of diagrams){d.update();observer.observe(d.viewport);observer.observe(d.probe);}
  }
  if(!l.visuals.length)target.append(el('p',tr('No static visuals available yet.','Nu există încă materiale vizuale statice.')));
  }
- }catch{if(target.isConnected)target.textContent=tr('Content could not be loaded.','Conținutul nu a putut fi încărcat.');}
+ }catch{if(!signal?.aborted&&target.isConnected)target.textContent=tr('Content could not be loaded.','Conținutul nu a putut fi încărcat.');return 'DEGRADED';}
 }

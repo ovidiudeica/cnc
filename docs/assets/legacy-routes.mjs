@@ -1,3 +1,4 @@
+import {topicTarget} from './v7-training/anchors.mjs';
 import {documentAnchor} from './v7-library/document-identities.mjs';
 import {normalizeAbout} from './about-registry.mjs';
 import catalog from './v7-training/catalog.mjs';
@@ -17,7 +18,7 @@ export function legacyDestination(name,search='',hash=''){
  const givenModule=catalog.modules.find(x=>x.id===module),givenStage=catalog.stages.find(x=>x.id===stage),m=module?givenModule:catalog.modules.find(x=>x.lessons.some(l=>l.id===lesson));
  const st=stage?givenStage:catalog.stages.find(x=>x.moduleIds.includes(m?.id));
  if(st)q.set('stage',st.id);
- if(st&&m&&st.moduleIds.includes(m.id)){q.set('module',m.id);if(lesson&&m.lessons.some(l=>l.id===lesson)){q.set('lesson',lesson);if(['theory','visual-lab','learning-outcomes','technical-references','retired-learning-activity'].includes(h)||/^theory-topic-(?:0|[1-9][0-9]{0,2}|[a-z][a-z0-9-]{0,100})$/.test(h))anchor='#'+h;else if(h==='references')anchor='#technical-references';else if(['exercises','assessment','revision'].includes(h))anchor='#retired-learning-activity';}}
+ if(st&&m&&st.moduleIds.includes(m.id)){q.set('module',m.id);if(lesson&&m.lessons.some(l=>l.id===lesson)){q.set('lesson',lesson);if(['theory','visual-lab','learning-outcomes','technical-references','retired-learning-activity'].includes(h))anchor='#'+h;else if(topicTarget(lesson,h))anchor='#'+topicTarget(lesson,h);else if(h==='references')anchor='#technical-references';else if(['exercises','assessment','revision'].includes(h))anchor='#retired-learning-activity';}}
  }
  }
  if(view==='library'&&name==='library.html'&&old==='documentation'){q.set('record','documentation');const canonical=documentAnchor(h);if(canonical)anchor='#'+canonical;}

@@ -22,5 +22,47 @@ let epoch=0;async function reconcile(){const n=++epoch,search=location.search,ha
 window.addEventListener('hashchange',reconcile);window.addEventListener('popstate',reconcile);
 const skip=document.querySelector('.skip');skip.textContent=tr('Skip to content','Sari la conținut');skip.onclick=e=>{e.preventDefault();main.focus();main.scrollIntoView({block:'start'});};
 document.title=current[ro?2:1]+' | CNC Machining & Programming';
-if(current[0]==='home')await renderHome(main,lang);else if(current[0]==='about')await mountAbout(main,lang,{route:q});else if(current[0]==='training')renderTraining(main,q,lang);else {main.append(el('h1',current[ro?2:1]));renderLibrary(main,q,lang);}
+const notice=el('p');
+notice.className='route-status';
+notice.setAttribute('role','status');
+main.before(notice);
+let active;
+async function renderRoute(){
+ const owner=active=new AbortController(),signal=owner.signal;
+ main.dataset.state='PENDING';
+ delete main.dataset.ready;
+ main.setAttribute('aria-busy','true');
+ notice.textContent=tr('Loading…','Se încarcă…');
+ let state;
+ try{
+  if(current[0]==='home')state=await renderHome(main,lang,signal);
+  else if(current[0]==='about')state=await mountAbout(main,lang,{route:q,signal});
+  else if(current[0]==='training')state=await renderTraining(main,q,lang,signal);
+  else {main.append(el('h1',current[ro?2:1]));state=await renderLibrary(main,q,lang,signal);}
+ }catch(error){
+  if(signal.aborted)return;
+  console.error(error);
+  state='DEGRADED';
+ }
+ if(signal.aborted||owner!==active||!main.isConnected)return;
+ main.dataset.state=state==='DEGRADED'?'DEGRADED':'READY';
+ main.dataset.ready='true';
+ main.removeAttribute('aria-busy');
+ notice.textContent=state==='DEGRADED'?tr('Some content is unavailable.','O parte din conținut este indisponibilă.'):tr('Page ready.','Pagina este pregătită.');
+ notice.classList.toggle('visually-hidden',state!=='DEGRADED');
+}
+window.addEventListener('pagehide',()=>{
+ ++epoch;
+ if(main.dataset.state==='PENDING'||q.has('lesson')){
+  active.abort();
+  main.dataset.state='CANCELLED';
+  main.removeAttribute('aria-busy');
+  delete main.dataset.ready;
+  main.replaceChildren();
+ }
+});
+window.addEventListener('pageshow',event=>{
+ if(event.persisted&&active.signal.aborted)renderRoute();
+});
+await renderRoute();
 document.querySelector('#footer').append(el('p',tr('CNC MACHINING · Professional learning portfolio','CNC MACHINING · Portofoliu profesional de formare')));

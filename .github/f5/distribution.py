@@ -6,7 +6,7 @@ import stage_public_only as f9
 
 HERE = Path(__file__).resolve().parent
 EXTRA_CSS = 'assets/css/style.css'
-TOTAL = 598068
+TOTAL = 623617
 
 def check(ok, msg):
     if not ok: raise f9.BoundaryError(msg)
@@ -15,14 +15,26 @@ def contract():
     m=(HERE/'F5-SHA256SUMS.txt').read_bytes(); e=(HERE/'excluded-paths.txt').read_bytes()
     check(f9.sha(m)==f9.MANIFEST_SHA and f9.sha(e)==f9.EXCLUSIONS_SHA,'Pinned inputs mismatch')
     entries=f9.parse_manifest(m); excluded=e.decode('ascii').splitlines()
-    check(len(entries)==90 and len(excluded)==50,'Pinned counts mismatch')
+    check(len(entries)==91 and len(excluded)==50,'Pinned counts mismatch')
     f9.check_boundary(entries,excluded)
     check(EXTRA_CSS not in entries,'Generated CSS in manifest')
     return entries, excluded
 
+def unique_object(pairs):
+    obj={}
+    for key,value in pairs:
+        check(key not in obj,'Duplicate JSON key: '+key)
+        obj[key]=value
+    return obj
+
 def validate_payload(payload, entries):
     check(set(payload)==set(entries),'Payload path set mismatch')
     for p,b in payload.items(): check(f9.sha(b)==entries[p], 'Hash mismatch: '+p)
+    resources=[p for p in payload if p.endswith('.json')]
+    check(len(resources)==29,'JSON resource count mismatch')
+    for name in resources:
+        json.loads(payload[name].decode('utf-8'),object_pairs_hook=unique_object,
+                   parse_constant=lambda value: check(False,'Nonfinite JSON number'))
     check(sum(map(len,payload.values()))==TOTAL,'Payload size mismatch')
 
 def read_source(source, entries):
